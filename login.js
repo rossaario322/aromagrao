@@ -250,17 +250,56 @@ document.addEventListener('DOMContentLoaded', () => {
                     el.innerHTML =
                         '<i class="ph ph-envelope"></i>' +
                         '<strong>Conta criada com sucesso!</strong>' +
-                        '<p>Enviamos um e-mail de confirmação para <strong>' + esc(email) + '</strong>.<br>' +
-                        'Clique no link do e-mail e depois volte aqui para entrar.</p>' +
+                        '<p>Enviamos um e-mail de confirmação para <strong>' + esc(email) + '</strong>. ' +
+                        'Clique no link do e-mail para ativar a conta e depois entre.</p>' +
+                        '<p class="auth-resend">Não recebeu? O e-mail pode levar alguns minutos. ' +
+                        'Verifique a caixa de <strong>spam/lixo eletrônico</strong> — ou ' +
+                        '<button type="button" class="auth-link" data-resend>reenviar o e-mail</button>.</p>' +
+                        '<div class="auth-resend-status" data-resend-status hidden></div>' +
                         '<button type="button" class="auth-link" data-goto="login" ' +
-                        'style="margin-top:.5rem">Ir para o Login &rarr;</button>';
+                        'style="margin-top:.6rem">Ir para o Login &rarr;</button>';
                     el.hidden = false;
+
                     const goLogin = el.querySelector('[data-goto="login"]');
                     if (goLogin) goLogin.addEventListener('click', () => {
                         showPanel('login');
                         const le = document.getElementById('loginEmail');
                         if (le) le.value = email;
                     });
+
+                    /* ----- Reenviar e-mail de confirmação ----- */
+                    const resendBtn = el.querySelector('[data-resend]');
+                    const resendStatus = el.querySelector('[data-resend-status]');
+                    if (resendBtn && resendStatus) {
+                        resendBtn.addEventListener('click', async () => {
+                            resendBtn.disabled = true;
+                            resendStatus.hidden = false;
+                            resendStatus.className = 'auth-resend-status';
+                            resendStatus.textContent = 'Reenviando...';
+                            try {
+                                await Auth.resendConfirmation(email);
+                                resendStatus.classList.add('ok');
+                                resendStatus.textContent =
+                                    '✓ E-mail reenviado. Pode levar alguns minutos — confira o spam também.';
+                                /* Cooldown de 60s para não estourar o limite do Supabase */
+                                let s = 60;
+                                resendBtn.textContent = 'aguarde 60s';
+                                const tick = setInterval(() => {
+                                    s--;
+                                    resendBtn.textContent = 'aguarde ' + s + 's';
+                                    if (s <= 0) {
+                                        clearInterval(tick);
+                                        resendBtn.disabled = false;
+                                        resendBtn.textContent = 'reenviar o e-mail';
+                                    }
+                                }, 1000);
+                            } catch (err) {
+                                resendBtn.disabled = false;
+                                resendStatus.classList.add('err');
+                                resendStatus.textContent = '✗ ' + err.message;
+                            }
+                        });
+                    }
                 }
             } else {
                 btn.innerHTML = '<i class="ph ph-check"></i> Conta criada!';

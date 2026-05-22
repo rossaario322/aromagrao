@@ -4737,6 +4737,22 @@ h5 {
     width: 100%;
 }
 
+/* Bloco "reenviar e-mail de confirmação" (dentro de .auth-success) */
+.auth-resend {
+    font-size: 0.82rem;
+    color: var(--t-muted);
+    margin-top: 0.7rem;
+    line-height: 1.5;
+}
+.auth-resend .auth-link { font-size: 0.82rem; }
+.auth-resend-status {
+    font-size: 0.82rem;
+    margin-top: 0.55rem;
+    font-weight: 500;
+}
+.auth-resend-status.ok  { color: #88C79A; }
+.auth-resend-status.err { color: #E89E86; }
+
 /* Divisor "ou" — separa o login por e-mail do login social */
 .auth-divider {
     display: flex;

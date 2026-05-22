@@ -155,6 +155,22 @@
         const msg = (error.message || '').toLowerCase();
         const status = error.status || error.code;
 
+        /* ----- Erros de ENVIO DE E-MAIL (verificados antes do rate
+           limit genérico, pois a mensagem do Supabase também contém
+           a palavra "rate") ----- */
+        if (msg.includes('email rate limit') || msg.includes('over_email_send_rate_limit') ||
+            (msg.includes('email') && msg.includes('rate')))
+            return 'Limite de envio de e-mails do Supabase atingido. O serviço grátis envia ' +
+                   'poucos e-mails por hora — aguarde cerca de 1 hora OU configure um SMTP ' +
+                   'próprio (veja CONFIGURACAO_SUPABASE.md, PARTE 5).';
+        if (msg.includes('error sending') && msg.includes('mail'))
+            return 'O Supabase não conseguiu enviar o e-mail. Configure um servidor SMTP em ' +
+                   'Authentication → Emails (veja CONFIGURACAO_SUPABASE.md, PARTE 5).';
+        if (msg.includes('already confirmed'))
+            return 'Esta conta já está confirmada — você já pode entrar normalmente.';
+        if (msg.includes('for security purposes') || msg.includes('you can only request this after'))
+            return 'Aguarde alguns segundos antes de pedir outro e-mail e tente novamente.';
+
         if (status === 429 || msg.includes('rate limit') || msg.includes('too many'))
             return 'Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.';
         if (msg.includes('invalid login credentials'))
@@ -300,17 +316,50 @@
             if (err) throw new Error(err);
             if (!supabase) throw new Error('Conexão com o Supabase indisponível. Recarregue a página.');
 
+            /* emailRedirectTo: para onde o link DO E-MAIL de confirmação
+               leva o usuário ao ser clicado. Usa location.origin, então
+               funciona igual em localhost e em produção, sem editar nada. */
+            const emailRedirectTo = location.origin +
+                location.pathname.replace(/[^/]*$/, 'login.html');
+
             const { data, error } = await supabase.auth.signUp({
                 email,
                 password,
-                options: { data: { name } }
+                options: { data: { name }, emailRedirectTo }
             });
             if (error) throw new Error(friendlyError(error));
+
+            /* Proteção anti-enumeração do Supabase: quando o e-mail JÁ
+               existe, o signUp NÃO retorna erro — devolve um usuário com
+               "identities" vazio e sem session. Detectamos isso para não
+               mostrar "conta criada" de forma enganosa (nenhum e-mail
+               novo é enviado nesse caso). */
+            if (data.user && Array.isArray(data.user.identities) &&
+                data.user.identities.length === 0) {
+                throw new Error('Já existe uma conta com este e-mail. Tente entrar ou recuperar a senha.');
+            }
 
             /* Sem "session" => o projeto exige confirmação de e-mail. */
             const needsConfirmation = !data.session;
             if (data.session) setUser(data.session.user);
             return { needsConfirmation, email };
+        },
+
+        /* ---------- Reenviar o e-mail de confirmação ----------
+           Usado quando o e-mail não chegou (caiu no spam, atraso do
+           provedor, ou limite de envio momentâneo do Supabase). */
+        async resendConfirmation(email) {
+            email = (email || '').trim().toLowerCase();
+            if (AuthValidate.email(email)) throw new Error('Digite um e-mail válido.');
+            if (!supabase) throw new Error('Conexão com o Supabase indisponível.');
+            const emailRedirectTo = location.origin +
+                location.pathname.replace(/[^/]*$/, 'login.html');
+            const { error } = await supabase.auth.resend({
+                type: 'signup',
+                email,
+                options: { emailRedirectTo }
+            });
+            if (error) throw new Error(friendlyError(error));
         },
 
         /* ---------- Login ---------- */

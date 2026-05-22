@@ -243,7 +243,122 @@ para `login.html` após o Google.
 
 ---
 
-## PARTE 5 — Diagnóstico de problemas
+## PARTE 5 — E-mail de confirmação de conta
+
+> ⚠️ **A causa nº 1 de "o e-mail não chega" é o limite do Supabase.**
+> O serviço de e-mail embutido do Supabase é **só para testes** e envia
+> **poucos e-mails por hora** (cerca de 2 a 4 no plano grátis). Depois
+> disso ele **para de enviar silenciosamente** — sem erro visível.
+> Para uso real (e em produção) é **obrigatório** configurar um SMTP
+> próprio.
+
+### Passo 1 — Decidir: confirmação LIGADA ou DESLIGADA?
+
+**Authentication → Sign In / Providers → Email → "Confirm email"**
+
+| Estado | O que acontece |
+|---|---|
+| **Desligado** | A conta é criada e o usuário já entra na hora. **Nenhum e-mail é enviado** (isso é normal, não é bug). Bom para testar rápido. |
+| **Ligado** | A conta é criada mas o usuário só entra após clicar no link do e-mail. **Exige envio de e-mail funcionando.** |
+
+Se você **quer** o e-mail de confirmação, deixe **Ligado**. Se só quer
+testar o cadastro sem e-mail, deixe **Desligado**.
+
+### Passo 2 — Configurar um SMTP próprio (recomendado / produção)
+
+Sem SMTP próprio, o e-mail é limitado e cai em spam com frequência.
+
+> **Qual provedor escolher?**
+>
+> - **NÃO tem domínio próprio** (site no GitHub Pages, `.github.io`):
+>   use o **Brevo**. Ele deixa verificar só **um e-mail remetente**
+>   (pode ser um Gmail) e enviar para **qualquer pessoa**.
+> - **TEM domínio próprio**: pode usar **Resend** ou **Brevo** e
+>   verificar o domínio (configura SPF/DKIM no DNS).
+>
+> ⚠️ **Cuidado com o Resend sem domínio:** no plano grátis e **sem um
+> domínio verificado**, o Resend só envia de `onboarding@resend.dev`
+> e **só para o e-mail da própria conta Resend**. Não serve para um
+> site real — por isso recomendamos o Brevo quando não há domínio.
+
+#### Opção A — Brevo (recomendado quando não há domínio próprio)
+
+1. Crie conta grátis em <https://www.brevo.com> (300 e-mails/dia).
+2. **Verifique o e-mail remetente:** painel Brevo →
+   **Senders, Domains & Dedicated IPs → Senders → Add a Sender** →
+   informe o nome (`Aroma & Grão`) e um e-mail seu (pode ser Gmail).
+   O Brevo manda um e-mail de confirmação — **clique no link** para
+   o remetente ficar verificado.
+3. **Pegue as credenciais SMTP:** Brevo → **SMTP & API → aba SMTP**:
+   - Host: `smtp-relay.brevo.com`
+   - Porta: `587`
+   - Login: o e-mail da sua conta Brevo
+   - Senha: clique em **Generate a new SMTP key** e copie a chave
+     (a senha do SMTP **não** é a senha da conta — é essa chave).
+4. No Supabase: **Authentication → Emails → Configurações SMTP** →
+   ligue **"Habilitar SMTP personalizado"** e preencha:
+
+   | Campo | Valor |
+   |---|---|
+   | Endereço do remetente | o e-mail verificado no passo 2 |
+   | Nome do remetente | `Aroma & Grão` |
+   | Host | `smtp-relay.brevo.com` |
+   | Porta | `587` |
+   | Nome de usuário | o login (e-mail da conta Brevo) |
+   | Senha | a SMTP key gerada no passo 3 |
+
+5. Clique em **Salvar alterações** UMA vez. Depois **recarregue a
+   página** e confirme que o toggle continua verde.
+
+#### Opção B — Resend (só com domínio próprio verificado)
+
+1. Crie conta em <https://resend.com> (3.000 e-mails/mês).
+2. **Domains → Add Domain** → adicione seu domínio e configure no DNS
+   os registros SPF/DKIM que o Resend mostrar. Aguarde ficar verde.
+3. **API Keys → Create API Key** (Full access) → copie a chave `re_...`.
+4. No Supabase, em **Configurações SMTP**:
+   - Endereço do remetente: `nao-responda@seudominio.com`
+   - Nome do remetente: `Aroma & Grão`
+   - Host: `smtp.resend.com` · Porta: `587`
+   - Nome de usuário: `resend` · Senha: a chave `re_...`
+5. Salve, recarregue e confira o toggle verde.
+
+> 🔑 **Erro mais comum (vale para os dois):** o campo **Senha** fica
+> em branco toda vez que a página é reaberta (o Supabase esconde por
+> segurança). Se você clicar em **Salvar** com ele vazio, salva SEM
+> senha e o envio falha. Sempre **cole a senha de novo** antes de
+> salvar qualquer alteração no SMTP.
+
+Com SMTP próprio o limite some (passa a ser o do provedor) e os
+e-mails chegam de forma confiável, local e em produção.
+
+### Passo 3 — Conferir os modelos de e-mail
+
+**Authentication → Emails → Templates → "Confirm signup"** — o modelo
+padrão já funciona. O link de confirmação usa a variável
+`{{ .ConfirmationURL }}` — não apague essa variável.
+
+### Passo 4 — Liberar a URL de retorno
+
+O link do e-mail devolve o usuário para `login.html`. Esse endereço
+precisa estar na lista de **Redirect URLs** (PARTE 1, item 3) — o
+mesmo `/**` já usado para o Google cobre isto.
+
+### Como o site lida com isso
+
+- O botão **Criar Conta** chama `signUp()` com `emailRedirectTo`
+  apontando para `login.html` (ajusta-se sozinho a local e produção).
+- Se a confirmação estiver ligada, a tela mostra **"Conta criada,
+  confirme o e-mail"** e um botão **"reenviar o e-mail"** (com espera
+  de 60s para não estourar o limite).
+- Se o e-mail já existir, o site avisa **"Já existe uma conta com
+  este e-mail"** em vez de fingir que criou.
+- Erros de limite de envio aparecem com mensagem clara explicando a
+  causa.
+
+---
+
+## PARTE 6 — Diagnóstico de problemas
 
 ### "Login funciona uma vez e depois para"
 
