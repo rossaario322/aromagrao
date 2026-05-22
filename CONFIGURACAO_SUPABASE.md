@@ -175,7 +175,75 @@ Navegue pelo site em outra aba — os eventos aparecem em tempo real.
 
 ---
 
-## PARTE 4 — Diagnóstico de problemas
+## PARTE 4 — Login com Google (OAuth)
+
+O site tem o botão **"Entrar com Google"** nas abas de login e de
+cadastro. O mesmo fluxo serve para criar conta e para entrar — na
+primeira vez o Supabase cria o usuário automaticamente.
+
+### Passo 1 — Ativar o provedor Google no Supabase
+
+**Authentication → Sign In / Providers → Google**
+
+| Campo | O que colocar |
+|---|---|
+| Enable Sign in with Google | **Ligado** |
+| Client ID (for OAuth) | O Client ID do Google Cloud Console |
+| Client Secret (for OAuth) | O Client Secret do Google Cloud Console |
+
+Clique em **Save**.
+
+### Passo 2 — Configurar o Google Cloud Console
+
+Em <https://console.cloud.google.com> → **APIs & Services → Credentials**,
+no seu **OAuth 2.0 Client ID** (tipo *Web application*):
+
+**Authorized redirect URIs** — adicione EXATAMENTE esta URL (é a do
+Supabase, não a do seu site):
+
+```
+https://opzgkygcpdcnsajkunal.supabase.co/auth/v1/callback
+```
+
+> É o Supabase quem recebe o retorno do Google. Depois o Supabase
+> redireciona de volta para o seu site (`login.html`). Por isso o
+> redirect do Google aponta para o domínio `.supabase.co`.
+
+### Passo 3 — Liberar a URL de retorno do site
+
+**Authentication → URL Configuration → Redirect URLs** — precisa conter
+a URL do seu site (o mesmo `http://localhost:5500/**` da PARTE 1 já
+cobre isto). Sem essa liberação o Supabase recusa devolver o usuário
+para `login.html` após o Google.
+
+### Como funciona no código
+
+1. O usuário clica em **"Entrar com Google"** → `Auth.loginWithGoogle()`
+   chama `supabase.auth.signInWithOAuth({ provider: 'google' })`.
+2. O navegador vai para a tela de consentimento do Google.
+3. Google → callback do Supabase → o Supabase volta para
+   `login.html?redirect=<destino>` com um `?code=` na URL.
+4. O `supabase-client.js` tem `detectSessionInUrl: true` — ele troca
+   esse `code` por uma sessão **sozinho**, sem código extra.
+5. O `login.html` vê que o usuário está logado e o encaminha para o
+   destino final (`conta.html`, `checkout.html`, etc.).
+6. O trigger `handle_new_user` (no `schema.sql`) cria a linha em
+   `profiles` automaticamente — vale tanto para e-mail/senha quanto
+   para Google.
+
+### Como testar
+
+1. Abra `login.html` pelo Live Server e clique em **"Entrar com Google"**.
+2. Escolha uma conta Google e autorize.
+3. Você deve voltar logado, já na página `conta.html`.
+4. Confira em **Authentication → Users** no Supabase: o usuário aparece
+   com **Provider = google**.
+5. Confira em **Table Editor → profiles**: existe uma linha com o `id`
+   desse usuário e o nome vindo da conta Google.
+
+---
+
+## PARTE 5 — Diagnóstico de problemas
 
 ### "Login funciona uma vez e depois para"
 
@@ -206,6 +274,15 @@ Causas possíveis:
 2. Sua conta não tem `role = 'admin'` → rode o UPDATE do Passo 2.
 3. Você está acessando via `file://` → use o Live Server (`http://localhost:5500`).
 
+### "Login com Google não funciona"
+
+| Mensagem / sintoma | Causa | Solução |
+|---|---|---|
+| "O login com Google não está ativado" | Provedor Google desligado | Authentication → Providers → Google → ativar e salvar |
+| "redirect_uri_mismatch" (tela do Google) | URL de callback errada no Google Cloud | Adicione `https://opzgkygcpdcnsajkunal.supabase.co/auth/v1/callback` nas *Authorized redirect URIs* |
+| Volta para o site mas não loga | URL do site fora da lista de Redirect URLs | Adicione `http://localhost:5500/**` em URL Configuration |
+| "A URL de retorno não está liberada" | Mesmo motivo acima | Idem |
+
 ---
 
 ## CORS
@@ -227,4 +304,7 @@ de uma URL na lista de Redirect URLs.
 - [ ] `http://localhost:5500/**` na lista de Redirect URLs
 - [ ] "Enable Email provider" ligado em Authentication → Providers → Email
 - [ ] "Confirm email" desligado (para testes) OU conta confirmada manualmente
+- [ ] Provedor **Google** ligado em Authentication → Providers → Google
+- [ ] Client ID e Client Secret do Google preenchidos no Supabase
+- [ ] `.../auth/v1/callback` do Supabase nas *Authorized redirect URIs* do Google Cloud
 - [ ] Site rodando via Live Server (`http://localhost:5500`), não via `file://`

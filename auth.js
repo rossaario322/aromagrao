@@ -169,6 +169,11 @@
             return 'O cadastro/login por e-mail está desativado no painel do Supabase (Authentication → Providers → Email).';
         if (msg.includes('invalid api key') || msg.includes('no api key'))
             return 'A chave de API do Supabase é inválida. Confira a chave pública em supabase-client.js.';
+        if (msg.includes('provider is not enabled') || msg.includes('unsupported provider') ||
+            msg.includes('oauth provider'))
+            return 'O login com Google não está ativado no Supabase (Authentication → Providers → Google).';
+        if (msg.includes('redirect') && msg.includes('not allowed'))
+            return 'A URL de retorno não está liberada no Supabase (Authentication → URL Configuration → Redirect URLs).';
         if (msg.includes('failed to fetch') || msg.includes('networkerror') || msg.includes('load failed') || msg.includes('fetch'))
             return 'Não foi possível conectar ao Supabase. Verifique a sua internet e se a URL/chave em supabase-client.js estão corretas.';
         return error.message || 'Ocorreu um erro inesperado. Tente novamente.';
@@ -322,6 +327,39 @@
             setUser(data.session ? data.session.user : data.user);
             await syncData();
             return _user;
+        },
+
+        /* ---------- Login / cadastro com Google (OAuth) ----------
+           Um único fluxo serve para ENTRAR e para CRIAR CONTA: na
+           primeira vez o Supabase cria o usuário automaticamente em
+           auth.users (e o trigger handle_new_user cria o profile).
+
+           O navegador é redirecionado para a tela do Google. Ao
+           voltar, o Supabase processa o ?code= da URL graças ao
+           detectSessionInUrl:true e cria a sessão sozinho. */
+        async loginWithGoogle(redirectTo) {
+            if (!supabase) throw new Error('Conexão com o Supabase indisponível. Recarregue a página.');
+
+            /* Volta para login.html preservando o destino final em
+               ?redirect=, para o login.js encaminhar o usuário depois. */
+            const base = location.origin +
+                location.pathname.replace(/[^/]*$/, 'login.html');
+            const callbackUrl = redirectTo
+                ? base + '?redirect=' + encodeURIComponent(redirectTo)
+                : base;
+
+            const { error } = await supabase.auth.signInWithOAuth({
+                provider: 'google',
+                options: {
+                    redirectTo: callbackUrl,
+                    /* prompt=select_account: deixa o usuário escolher
+                       a conta Google em vez de logar direto na última. */
+                    queryParams: { prompt: 'select_account' }
+                }
+            });
+            /* Em caso de sucesso o navegador JÁ foi redirecionado —
+               o código abaixo só roda se o redirecionamento falhar. */
+            if (error) throw new Error(friendlyError(error));
         },
 
         /* ---------- Recuperação de senha ---------- */

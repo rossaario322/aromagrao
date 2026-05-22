@@ -97,6 +97,22 @@ document.addEventListener('DOMContentLoaded', () => {
         el.hidden = false;
     };
 
+    /* ============================================================
+       ERRO DO CALLBACK OAUTH (Google)
+       Quando o login social falha, o Supabase devolve o usuário a
+       esta página com ?error=... (ou no #hash). Mostramos a causa.
+       ============================================================ */
+    const hashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
+    const oauthError = params.get('error_description') || params.get('error') ||
+                       hashParams.get('error_description') || hashParams.get('error');
+    if (oauthError) {
+        showBanner('loginError',
+            'Não foi possível entrar com o Google: ' +
+            decodeURIComponent(oauthError).replace(/\+/g, ' '));
+        /* Limpa a URL para o erro não reaparecer ao recarregar. */
+        history.replaceState(null, '', location.pathname);
+    }
+
     /* ---------- Troca de painel / aba ---------- */
     const showPanel = (name) => {
         Object.entries(panels).forEach(([key, el]) => { if (el) el.hidden = key !== name; });
@@ -310,5 +326,35 @@ document.addEventListener('DOMContentLoaded', () => {
             setLoading(btn, false);
             showBanner('forgotError', err.message);
         }
+    });
+
+    /* ============================================================
+       LOGIN / CADASTRO COM GOOGLE
+       O mesmo botão (em ambos os painéis) inicia o fluxo OAuth.
+       Não distingue "entrar" de "criar conta": o Supabase cria o
+       usuário automaticamente no primeiro acesso com o Google.
+       ============================================================ */
+    document.querySelectorAll('[data-google-auth]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            clearAllErrors();
+
+            /* Preserva o SVG do botão: salvamos e restauramos o innerHTML
+               inteiro (o setLoading padrão apagaria o logo do Google). */
+            const originalHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Conectando ao Google...';
+
+            try {
+                await Auth.loginWithGoogle(redirectTarget);
+                /* Sucesso → o navegador é redirecionado para o Google. */
+            } catch (err) {
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+                const panel = btn.closest('.auth-panel');
+                const bannerId = panel && panel.id === 'panelRegister'
+                    ? 'registerError' : 'loginError';
+                showBanner(bannerId, err.message);
+            }
+        });
     });
 });
