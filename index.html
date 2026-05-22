@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aroma & Grão | Cafés Especiais Artesanais</title>
+    <meta name="description" content="Cafés especiais torrados artesanalmente e entregues frescos na sua porta. Specialty grade, origem rastreável, do grão à xícara em 48h.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header header-transparent" id="header">
+        <div class="container header-container">
+            <a href="index.html" class="logo" aria-label="Aroma & Grão - Página inicial">
+                <span class="logo-mark">
+                    <svg class="logo-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <ellipse cx="12" cy="12" rx="7" ry="10.2" transform="rotate(33 12 12)" fill="currentColor"/>
+                        <path d="M9 4.4C12 8 12 16 15 19.6" stroke="#2E1C18" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <span class="logo-name">Aroma <span class="amp">&amp;</span> Grão</span>
+            </a>
+
+            <nav class="nav" id="nav">
+                <ul class="nav-list">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="cafes.html#catalogo">Nossos Cafés</a></li>
+                    <li><a href="#assinaturas">Assinaturas</a></li>
+                    <li><a href="sobre.html">Nossa História</a></li>
+                </ul>
+            </nav>
+
+            <div class="header-actions">
+                <div class="account-area" id="accountArea"></div>
+                <button class="cart-btn" id="cartBtn" aria-label="Abrir carrinho de compras">
+                    <i class="ph ph-shopping-cart"></i>
+                    <span class="cart-count" id="cartCount">0</span>
+                </button>
+                <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menu" aria-expanded="false">
+                    <i class="ph ph-list"></i>
+                </button>
+            </div>
+        </div>
+        <div class="scroll-progress" aria-hidden="true">
+            <span class="scroll-progress-bar" id="scrollProgress"></span>
+        </div>
+    </header>
+
+    <!-- Cinematic Video Hero -->
+    <section id="home" class="premium-hero">
+        <video class="hero-video-bg" autoplay muted loop playsinline>
+            <source src="videos/hf_20260521_122917_434e8ff7-1265-4153-a475-9b3c0a2a68a5.mp4" type="video/mp4">
+        </video>
+        <div class="hero-overlay"></div>
+        <div class="hero-grain" aria-hidden="true"></div>
+        
+        <div class="hero-content premium-hero-content text-center">
+            <div class="cinematic-eyebrow" data-reveal>
+                <span class="eyebrow-line"></span>
+                <span>DESDE 2016 &middot; TORREFAÇÃO PRÓPRIA</span>
+                <span class="eyebrow-line"></span>
+            </div>
+            <h1 class="cinematic-title" data-reveal data-reveal-delay="1">
+                Mais que um café,<br><em>um ritual</em> diário.
+            </h1>
+            <p class="cinematic-subtitle" data-reveal data-reveal-delay="2">
+                Grãos selecionados de pequenos produtores brasileiros, torrados artesanalmente e servidos no ponto exato. Sabores que desaceleram o tempo.
+            </p>
+            <div class="cinematic-actions" data-reveal data-reveal-delay="3">
+                <a href="cafes.html#catalogo" class="btn-cinematic-solid">Conheça o Menu <i class="ph ph-arrow-right"></i></a>
+                <a href="#assinaturas" class="btn btn-ghost-white">Assinar o Clube</a>
+            </div>
+        </div>
+
+        <a href="#stats" class="scroll-indicator" aria-label="Rolar para descobrir">
+            <span>Role para descobrir</span>
+            <i class="ph ph-caret-down"></i>
+        </a>
+    </section>
+
+    <!-- Stats Strip -->
+    <div class="stats-strip" id="stats">
+        <div class="container stats-grid">
+            <div class="stat-item" data-reveal>
+                <span class="stat-number" data-count-to="500" data-suffix="+">500+</span>
+                <span class="stat-label">Clientes Satisfeitos</span>
+            </div>
+            <div class="stat-divider" aria-hidden="true"></div>
+            <div class="stat-item" data-reveal data-reveal-delay="1">
+                <span class="stat-number" data-count-to="7" data-suffix="">7</span>
+                <span class="stat-label">Origens Selecionadas</span>
+            </div>
+            <div class="stat-divider" aria-hidden="true"></div>
+            <div class="stat-item" data-reveal data-reveal-delay="2">
+                <span class="stat-number" data-count-to="48" data-suffix="h">48h</span>
+                <span class="stat-label">Do Grão à Sua Porta</span>
+            </div>
+            <div class="stat-divider" aria-hidden="true"></div>
+            <div class="stat-item" data-reveal data-reveal-delay="3">
+                <span class="stat-number" data-count-to="100" data-suffix="%">100%</span>
+                <span class="stat-label">Specialty Grade</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Coffees -->
+    <section id="cafes" class="featured-products">
+        <div class="container">
+            <div class="section-title" data-reveal>
+                <span class="eyebrow">Seleção Especial</span>
+                <h2>Cafés em Destaque</h2>
+                <p>Nossas torras mais amadas, escolhidas a dedo para o seu ritual diário.</p>
+            </div>
+
+            <div class="product-grid">
+                <!-- Product 1 -->
+                <article class="product-card" id="origens" data-reveal>
+                    <div class="product-img-wrapper">
+                        <span class="roast-badge roast-dark">Torra Escura</span>
+                        <img src="assets/product_1.png" alt="Café Origens - Torra Escura" class="product-img">
+                    </div>
+                    <div class="product-info">
+                        <div class="product-rating" aria-label="Avaliação 4.8 de 5">
+                            <span class="stars" style="--rating:4.8"></span>
+                            <span class="rating-value">4.8</span>
+                            <span class="rating-count">(126)</span>
+                        </div>
+                        <h3>Café Origens</h3>
+                        <div class="product-origin">
+                            <span class="origin-item"><i class="ph ph-map-pin"></i> Sul de Minas, MG</span>
+                            <span class="origin-item"><i class="ph ph-mountains"></i> 1.200m</span>
+                            <span class="origin-item"><i class="ph ph-drop"></i> Natural</span>
+                        </div>
+                        <p class="product-notes">Chocolate amargo, nozes tostadas e um toque de tabaco suave. Uma xícara robusta e marcante.</p>
+                        <div class="product-brew">
+                            <span class="brew-chip">Espresso</span>
+                            <span class="brew-chip">French Press</span>
+                            <span class="brew-chip">Moka Pot</span>
+                        </div>
+                        <div class="product-tags">
+                            <span class="tag">Bourbon Amarelo</span>
+                            <span class="tag">Orgânico</span>
+                            <span class="tag">Grão Único</span>
+                        </div>
+                        <div class="product-divider" aria-hidden="true"></div>
+                        <div class="product-buy">
+                            <span class="product-price">R$ 45,90</span>
+                            <button class="btn btn-outline add-to-cart"
+                                    data-id="origens"
+                                    data-name="Café Origens"
+                                    data-price="45.90"
+                                    data-img="assets/product_1.png">
+                                Adicionar <i class="ph ph-shopping-cart-simple"></i>
+                            </button>
+                        </div>
+                        <a href="cafes.html#origens" class="product-view-link">Ver detalhes completos <i class="ph ph-arrow-right"></i></a>
+                    </div>
+                </article>
+
+                <!-- Product 2 -->
+                <article class="product-card" id="aurora" data-reveal data-reveal-delay="1">
+                    <div class="product-img-wrapper">
+                        <span class="roast-badge roast-medium">Torra Média</span>
+                        <img src="assets/product_2.png" alt="Café Aurora - Torra Média" class="product-img">
+                    </div>
+                    <div class="product-info">
+                        <div class="product-rating" aria-label="Avaliação 4.9 de 5">
+                            <span class="stars" style="--rating:4.9"></span>
+                            <span class="rating-value">4.9</span>
+                            <span class="rating-count">(204)</span>
+                        </div>
+                        <h3>Café Aurora</h3>
+                        <div class="product-origin">
+                            <span class="origin-item"><i class="ph ph-map-pin"></i> Cerrado Mineiro</span>
+                            <span class="origin-item"><i class="ph ph-mountains"></i> 1.100m</span>
+                            <span class="origin-item"><i class="ph ph-drop"></i> Lavado</span>
+                        </div>
+                        <p class="product-notes">Caramelo delicado, frutas secas e açúcar mascavo. Equilíbrio perfeito entre doçura e corpo.</p>
+                        <div class="product-brew">
+                            <span class="brew-chip">Pour Over</span>
+                            <span class="brew-chip">Aeropress</span>
+                            <span class="brew-chip">Espresso</span>
+                        </div>
+                        <div class="product-tags">
+                            <span class="tag">Catuaí Vermelho</span>
+                            <span class="tag">Alta Doçura</span>
+                            <span class="tag">Blend</span>
+                        </div>
+                        <div class="product-divider" aria-hidden="true"></div>
+                        <div class="product-buy">
+                            <span class="product-price">R$ 49,90</span>
+                            <button class="btn btn-outline add-to-cart"
+                                    data-id="aurora"
+                                    data-name="Café Aurora"
+                                    data-price="49.90"
+                                    data-img="assets/product_2.png">
+                                Adicionar <i class="ph ph-shopping-cart-simple"></i>
+                            </button>
+                        </div>
+                        <a href="cafes.html#aurora" class="product-view-link">Ver detalhes completos <i class="ph ph-arrow-right"></i></a>
+                    </div>
+                </article>
+
+                <!-- Product 3 -->
+                <article class="product-card" id="brisa" data-reveal data-reveal-delay="2">
+                    <div class="product-img-wrapper">
+                        <span class="roast-badge roast-light">Torra Clara</span>
+                        <img src="assets/product_3.png" alt="Café Brisa - Torra Clara" class="product-img">
+                    </div>
+                    <div class="product-info">
+                        <div class="product-rating" aria-label="Avaliação 4.7 de 5">
+                            <span class="stars" style="--rating:4.7"></span>
+                            <span class="rating-value">4.7</span>
+                            <span class="rating-count">(98)</span>
+                        </div>
+                        <h3>Café Brisa</h3>
+                        <div class="product-origin">
+                            <span class="origin-item"><i class="ph ph-map-pin"></i> Mantiqueira, MG</span>
+                            <span class="origin-item"><i class="ph ph-mountains"></i> 1.450m</span>
+                            <span class="origin-item"><i class="ph ph-drop"></i> Honey</span>
+                        </div>
+                        <p class="product-notes">Frutas cítricas vibrantes, mel e um suave toque de jasmim. Uma torra clara de alta complexidade.</p>
+                        <div class="product-brew">
+                            <span class="brew-chip">Chemex</span>
+                            <span class="brew-chip">V60</span>
+                            <span class="brew-chip">Aeropress</span>
+                        </div>
+                        <div class="product-tags">
+                            <span class="tag">Yellow Bourbon</span>
+                            <span class="tag">Acidez Viva</span>
+                            <span class="tag">Grão Único</span>
+                        </div>
+                        <div class="product-divider" aria-hidden="true"></div>
+                        <div class="product-buy">
+                            <span class="product-price">R$ 52,90</span>
+                            <button class="btn btn-outline add-to-cart"
+                                    data-id="brisa"
+                                    data-name="Café Brisa"
+                                    data-price="52.90"
+                                    data-img="assets/product_3.png">
+                                Adicionar <i class="ph ph-shopping-cart-simple"></i>
+                            </button>
+                        </div>
+                        <a href="cafes.html#brisa" class="product-view-link">Ver detalhes completos <i class="ph ph-arrow-right"></i></a>
+                    </div>
+                </article>
+            </div>
+
+            <div class="section-cta" data-reveal>
+                <p>Conheça toda a nossa seleção de cafés especiais</p>
+                <a href="cafes.html#catalogo" class="btn btn-primary">Ver Catálogo Completo <i class="ph ph-arrow-right"></i></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Brand Promise -->
+    <section class="brand-promise">
+        <div class="container promise-container">
+            <div class="promise-text" data-reveal>
+                <span class="eyebrow">Nossa Obsessão</span>
+                <h2>Café como ele deveria ser: fresco, rastreável e extraordinário.</h2>
+                <p>Nascemos em 2016 com um sonho: trazer à xícara do brasileiro o mesmo nível de qualidade que baristas campeões mundiais servem em Tóquio, Oslo e Melbourne. Cada grão que toramos carrega uma história — e queremos que você a sinta.</p>
+                <div class="promise-facts">
+                    <div class="promise-fact" data-reveal>
+                        <div class="fact-icon"><i class="ph ph-seal-check"></i></div>
+                        <div>
+                            <strong>Specialty Grade</strong>
+                            <span>Apenas grãos com 80+ pontos SCA entram em produção.</span>
+                        </div>
+                    </div>
+                    <div class="promise-fact" data-reveal data-reveal-delay="1">
+                        <div class="fact-icon"><i class="ph ph-leaf"></i></div>
+                        <div>
+                            <strong>Origem Rastreável</strong>
+                            <span>Sabemos o nome da fazenda e do produtor de cada lote.</span>
+                        </div>
+                    </div>
+                    <div class="promise-fact" data-reveal data-reveal-delay="2">
+                        <div class="fact-icon"><i class="ph ph-clock"></i></div>
+                        <div>
+                            <strong>Enviado em 48h</strong>
+                            <span>Torrado e despachado em até 48 horas após o pedido.</span>
+                        </div>
+                    </div>
+                </div>
+                <a href="sobre.html" class="btn btn-outline">Nossa História Completa <i class="ph ph-arrow-right"></i></a>
+            </div>
+            <div class="promise-visual" data-reveal data-reveal-delay="1">
+                <div class="promise-img-frame">
+                    <img src="assets/product_2.png" alt="Café Aurora - Specialty Coffee 87 pontos SCA" class="promise-img">
+                    <div class="promise-score">
+                        <span class="score-num">87</span>
+                        <span class="score-label">Pontos<br>SCA</span>
+                    </div>
+                    <div class="promise-tag-float">Specialty Coffee</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="como-funciona" class="how-it-works">
+        <div class="container">
+            <div class="section-title" data-reveal>
+                <span class="eyebrow">Simples e Fresco</span>
+                <h2>Da Fazenda à Sua Xícara</h2>
+                <p>Um processo rigoroso de seleção e torra que garante o café mais fresco que você já provou.</p>
+            </div>
+
+            <div class="steps">
+                <div class="step" data-reveal>
+                    <div class="step-icon"><i class="ph ph-coffee-bean"></i></div>
+                    <span class="step-number">01</span>
+                    <h3>Escolha</h3>
+                    <p>Selecione entre nossas torras especiais — cada uma com perfil sensorial único, da origem rastreável ao ponto de torra ideal.</p>
+                </div>
+                <div class="step" data-reveal data-reveal-delay="1">
+                    <div class="step-icon"><i class="ph ph-fire"></i></div>
+                    <span class="step-number">02</span>
+                    <h3>Torrefação</h3>
+                    <p>Torramos sob encomenda em pequenos lotes. Cada ponto de torra é calibrado para realçar o máximo potencial de cada grão.</p>
+                </div>
+                <div class="step" data-reveal data-reveal-delay="2">
+                    <div class="step-icon"><i class="ph ph-truck"></i></div>
+                    <span class="step-number">03</span>
+                    <h3>Entrega</h3>
+                    <p>Embalado a vácuo e despachado em até 48 horas após a torra. Você recebe o café no pico do seu frescor.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Video Section -->
+    <section class="video-section">
+        <div class="container">
+            <div class="section-title" data-reveal>
+                <span class="eyebrow eyebrow-light">Nossos Bastidores</span>
+                <h2>A arte da torra perfeita</h2>
+                <p>Veja de perto o cuidado por trás de cada grão que chega até a sua xícara.</p>
+            </div>
+            <div class="video-frame" id="videoFrame" data-reveal>
+                <video class="video-el" id="storyVideo" poster="assets/hero.png" preload="none" playsinline>
+                    <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+                </video>
+                <div class="video-shade" aria-hidden="true"></div>
+                <button class="video-play" id="videoPlay" aria-label="Reproduzir vídeo">
+                    <span class="video-play-ring" aria-hidden="true"></span>
+                    <i class="ph ph-play"></i>
+                </button>
+                <div class="video-caption">
+                    <span class="video-duration"><i class="ph ph-timer"></i> 2 min</span>
+                    <span>Da fazenda à torrefação — o documentário Aroma &amp; Grão</span>
+                </div>
+                <div class="video-notice">
+                    <i class="ph ph-film-slate"></i>
+                    <strong>Documentário em produção</strong>
+                    <span>Em breve você poderá assistir aqui à nossa história completa.</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials">
+        <div class="container">
+            <div class="section-title" data-reveal>
+                <span class="eyebrow">Depoimentos</span>
+                <h2>O que nossos clientes dizem</h2>
+                <p>Mais de 500 apreciadores já transformaram seu ritual do café com a Aroma & Grão.</p>
+            </div>
+            <div class="testimonials-grid">
+                <div class="testimonial-card" data-reveal>
+                    <div class="testimonial-stars" aria-label="5 estrelas">★★★★★</div>
+                    <blockquote>"O Café Brisa mudou completamente minha relação com o café da manhã. As notas cítricas são inacreditáveis — nunca imaginei que café pudesse ter esse nível de frescor e complexidade."</blockquote>
+                    <div class="testimonial-author">
+                        <div class="author-avatar" aria-hidden="true">AL</div>
+                        <div class="author-info">
+                            <strong>Ana Luiza M.</strong>
+                            <span>São Paulo, SP · Assinante Clássico há 2 anos</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card" data-reveal data-reveal-delay="1">
+                    <div class="testimonial-stars" aria-label="5 estrelas">★★★★★</div>
+                    <blockquote>"Quando o Origens chegou, o aroma já me conquistou antes de preparar. É impressionante a diferença entre um café recém-torrado e o que eu consumia antes. Vale muito cada centavo."</blockquote>
+                    <div class="testimonial-author">
+                        <div class="author-avatar" aria-hidden="true">CE</div>
+                        <div class="author-info">
+                            <strong>Carlos Eduardo P.</strong>
+                            <span>Rio de Janeiro, RJ · Cliente há 1 ano</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card" data-reveal data-reveal-delay="2">
+                    <div class="testimonial-stars" aria-label="5 estrelas">★★★★★</div>
+                    <blockquote>"O plano Mestre vale cada centavo. O kit barista que veio no terceiro mês elevou completamente meu nível de preparo. Nunca mais vou conseguir beber outro café."</blockquote>
+                    <div class="testimonial-author">
+                        <div class="author-avatar" aria-hidden="true">FR</div>
+                        <div class="author-info">
+                            <strong>Fernanda R.</strong>
+                            <span>Belo Horizonte, MG · Assinante Mestre há 8 meses</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marquee band -->
+    <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+            <div class="marquee-group">
+                <span class="marquee-item">Torra Sob Encomenda</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Origem Rastreável</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Specialty Grade 80+</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Entrega em 48h</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Frete Grátis acima de R$ 150</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Da Fazenda à Xícara</span><span class="marquee-star">✦</span>
+            </div>
+            <div class="marquee-group">
+                <span class="marquee-item">Torra Sob Encomenda</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Origem Rastreável</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Specialty Grade 80+</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Entrega em 48h</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Frete Grátis acima de R$ 150</span><span class="marquee-star">✦</span>
+                <span class="marquee-item">Da Fazenda à Xícara</span><span class="marquee-star">✦</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subscription — 3 plans -->
+    <section id="assinaturas" class="subscription">
+        <div class="subscription-texture" aria-hidden="true"></div>
+        <div class="container">
+            <div class="section-title" data-reveal>
+                <span class="eyebrow eyebrow-light">Clube de Assinatura</span>
+                <h2>Café fresco todo mês, do jeito certo.</h2>
+                <p class="subscription-subtitle">Escolha seu plano e receba grãos torrados sob encomenda direto na sua porta.</p>
+            </div>
+
+            <div class="plans-grid">
+                <!-- Degustação -->
+                <div class="plan-card" data-reveal>
+                    <div class="plan-header">
+                        <span class="plan-name">Degustação</span>
+                        <div class="plan-price-box">
+                            <div class="plan-price">R$ 49<span class="plan-freq">/mês</span></div>
+                        </div>
+                        <p class="plan-tagline">Comece sua jornada</p>
+                    </div>
+                    <ul class="plan-items">
+                        <li class="on"><i class="ph ph-check"></i> 1 pacote de 250g à escolha</li>
+                        <li class="on"><i class="ph ph-check"></i> Torra sob encomenda</li>
+                        <li class="on"><i class="ph ph-check"></i> Guia de preparo digital</li>
+                        <li class="off"><i class="ph ph-minus"></i> Frete grátis</li>
+                        <li class="off"><i class="ph ph-minus"></i> Brindes exclusivos</li>
+                        <li class="off"><i class="ph ph-minus"></i> Acesso VIP a novos lotes</li>
+                    </ul>
+                    <a href="assinatura.html?plano=degustacao" class="btn btn-ghost-white">Começar Agora</a>
+                </div>
+
+                <!-- Clássico (popular) -->
+                <div class="plan-card plan-popular" data-reveal data-reveal-delay="1">
+                    <span class="plan-popular-chip"><i class="ph ph-star-four"></i> Mais Popular</span>
+                    <div class="plan-header">
+                        <span class="plan-name">Clássico</span>
+                        <div class="plan-price-box">
+                            <div class="plan-price">R$ 79<span class="plan-freq">/mês</span></div>
+                        </div>
+                        <p class="plan-tagline">O favorito dos apreciadores</p>
+                    </div>
+                    <ul class="plan-items">
+                        <li class="on"><i class="ph ph-check"></i> 2 pacotes de 250g à escolha</li>
+                        <li class="on"><i class="ph ph-check"></i> Torra sob encomenda</li>
+                        <li class="on"><i class="ph ph-check"></i> Guia de preparo digital</li>
+                        <li class="on"><i class="ph ph-check"></i> <strong>Frete grátis</strong></li>
+                        <li class="on"><i class="ph ph-check"></i> Brinde mensal surpresa</li>
+                        <li class="off"><i class="ph ph-minus"></i> Acesso VIP a novos lotes</li>
+                    </ul>
+                    <a href="assinatura.html?plano=classico" class="btn btn-primary">Assinar Agora</a>
+                </div>
+
+                <!-- Mestre -->
+                <div class="plan-card" data-reveal data-reveal-delay="2">
+                    <div class="plan-header">
+                        <span class="plan-name">Mestre</span>
+                        <div class="plan-price-box">
+                            <div class="plan-price">R$ 129<span class="plan-freq">/mês</span></div>
+                        </div>
+                        <p class="plan-tagline">Para verdadeiros connoisseurs</p>
+                    </div>
+                    <ul class="plan-items">
+                        <li class="on"><i class="ph ph-check"></i> 4 pacotes de 250g à escolha</li>
+                        <li class="on"><i class="ph ph-check"></i> Torra sob encomenda</li>
+                        <li class="on"><i class="ph ph-check"></i> Guia de preparo digital</li>
+                        <li class="on"><i class="ph ph-check"></i> <strong>Frete grátis prioritário</strong></li>
+                        <li class="on"><i class="ph ph-check"></i> Kit barista trimestral</li>
+                        <li class="on"><i class="ph ph-check"></i> <strong>Acesso VIP a novos lotes</strong></li>
+                    </ul>
+                    <a href="assinatura.html?plano=mestre" class="btn btn-ghost-white">Tornar-me Mestre</a>
+                </div>
+            </div>
+
+            <div class="plans-universal" data-reveal>
+                <span class="plans-universal-label">Incluso em todos os planos:</span>
+                <div class="plans-universal-items">
+                    <span><i class="ph ph-check-circle"></i> Cancele quando quiser</span>
+                    <span><i class="ph ph-check-circle"></i> Pause por até 3 meses</span>
+                    <span><i class="ph ph-check-circle"></i> Troque os cafés mensalmente</span>
+                    <span><i class="ph ph-check-circle"></i> Satisfação garantida</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq">
+        <div class="container faq-container">
+            <div class="section-title" data-reveal>
+                <span class="eyebrow">Dúvidas Frequentes</span>
+                <h2>Perguntas &amp; Respostas</h2>
+                <p>Tudo que você precisa saber antes de fazer o seu pedido.</p>
+            </div>
+            <div class="faq-list" id="faqList">
+                <div class="faq-item" data-reveal>
+                    <button class="faq-question" aria-expanded="false">
+                        <span>Com que frequência os grãos são torrados?</span>
+                        <i class="ph ph-plus faq-icon"></i>
+                    </button>
+                    <div class="faq-answer" hidden>
+                        <p>Todos os nossos cafés são torrados sob encomenda, geralmente entre 24 e 48 horas antes do despacho. Isso garante que você receba o café no pico do seu frescor, com os aromas e sabores completamente preservados — uma diferença que você sente desde o momento em que abre o pacote.</p>
+                    </div>
+                </div>
+                <div class="faq-item" data-reveal data-reveal-delay="1">
+                    <button class="faq-question" aria-expanded="false">
+                        <span>Posso personalizar minha assinatura?</span>
+                        <i class="ph ph-plus faq-icon"></i>
+                    </button>
+                    <div class="faq-answer" hidden>
+                        <p>Sim! Assinantes dos planos Clássico e Mestre podem escolher os cafés do mês via e-mail ou pela nossa área de clientes. Você também pode optar pela curadoria do nosso time de especialistas — basta indicar suas preferências (torra, notas, método de preparo) e selecionamos o lote ideal para você.</p>
+                    </div>
+                </div>
+                <div class="faq-item" data-reveal data-reveal-delay="2">
+                    <button class="faq-question" aria-expanded="false">
+                        <span>Como funciona a entrega e qual é o prazo?</span>
+                        <i class="ph ph-plus faq-icon"></i>
+                    </button>
+                    <div class="faq-answer" hidden>
+                        <p>Entregamos para todo o Brasil via transportadoras parceiras. O prazo médio é de 2 a 5 dias úteis após o despacho. Assinantes do plano Mestre têm envio prioritário. Após o despacho, você recebe um e-mail com o código de rastreamento para acompanhar em tempo real.</p>
+                    </div>
+                </div>
+                <div class="faq-item" data-reveal data-reveal-delay="3">
+                    <button class="faq-question" aria-expanded="false">
+                        <span>Posso cancelar ou pausar minha assinatura?</span>
+                        <i class="ph ph-plus faq-icon"></i>
+                    </button>
+                    <div class="faq-answer" hidden>
+                        <p>Absolutamente. Você pode cancelar ou pausar sua assinatura por até 3 meses a qualquer momento, sem nenhuma burocracia, direto pelo nosso site ou por e-mail. Não há taxas de cancelamento nem contratos de fidelidade — acreditamos que café bom fala por si mesmo.</p>
+                    </div>
+                </div>
+                <div class="faq-item" data-reveal data-reveal-delay="4">
+                    <button class="faq-question" aria-expanded="false">
+                        <span>O que é Specialty Coffee e por que importa?</span>
+                        <i class="ph ph-plus faq-icon"></i>
+                    </button>
+                    <div class="faq-answer" hidden>
+                        <p>Specialty Coffee é a classificação dada pela Specialty Coffee Association (SCA) aos grãos que atingem 80 ou mais pontos em uma escala de 100. Esses grãos têm origem rastreável, cultivo cuidadoso e ausência de defeitos. O resultado na xícara é um café com complexidade, equilíbrio e notas sensoriais que simplesmente não existem nos cafés comuns.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quality Row -->
+    <section class="quality-row">
+        <div class="container quality-grid">
+            <div class="quality-item" data-reveal>
+                <div class="quality-icon"><i class="ph ph-seal-check"></i></div>
+                <div>
+                    <strong>Specialty Coffee</strong>
+                    <span>Score SCA 80+</span>
+                </div>
+            </div>
+            <div class="quality-item" data-reveal data-reveal-delay="1">
+                <div class="quality-icon"><i class="ph ph-leaf"></i></div>
+                <div>
+                    <strong>Orgânico Certificado</strong>
+                    <span>Sem agrotóxicos</span>
+                </div>
+            </div>
+            <div class="quality-item" data-reveal data-reveal-delay="2">
+                <div class="quality-icon"><i class="ph ph-recycle"></i></div>
+                <div>
+                    <strong>Embalagem Sustentável</strong>
+                    <span>Biodegradável</span>
+                </div>
+            </div>
+            <div class="quality-item" data-reveal data-reveal-delay="3">
+                <div class="quality-icon"><i class="ph ph-hand-heart"></i></div>
+                <div>
+                    <strong>Comércio Justo</strong>
+                    <span>Cadeia transparente</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer strip -->
+    <div class="footer-strip">
+        <div class="container footer-strip-inner">
+            <span><i class="ph ph-truck"></i> Frete grátis acima de R$ 150</span>
+            <span><i class="ph ph-shield-check"></i> Compra 100% segura</span>
+            <span><i class="ph ph-coffee"></i> Torrado sob encomenda</span>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer" id="sobre">
+        <div class="container footer-container">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">
+                    <span class="logo-mark">
+                        <svg class="logo-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <ellipse cx="12" cy="12" rx="7" ry="10.2" transform="rotate(33 12 12)" fill="currentColor"/>
+                            <path d="M9 4.4C12 8 12 16 15 19.6" stroke="#2E1C18" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <span class="logo-name">Aroma <span class="amp">&amp;</span> Grão</span>
+                </a>
+                <p>Elevando a experiência do café artesanal na sua casa. Feito com paixão, da fazenda até a sua xícara.</p>
+                <div class="social-links">
+                    <a href="#" aria-label="Instagram"><i class="ph ph-instagram-logo"></i></a>
+                    <a href="#" aria-label="Facebook"><i class="ph ph-facebook-logo"></i></a>
+                    <a href="#" aria-label="Twitter"><i class="ph ph-twitter-logo"></i></a>
+                </div>
+            </div>
+
+            <div class="footer-links">
+                <h4>Navegação</h4>
+                <ul>
+                    <li><a href="cafes.html#catalogo">Nossos Cafés</a></li>
+                    <li><a href="#assinaturas">Assinaturas</a></li>
+                    <li><a href="sobre.html">Nossa História</a></li>
+                    <li><a href="checkout.html">Finalizar Compra</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-newsletter">
+                <h4>Fique por dentro</h4>
+                <p>Dicas de preparo, novos lotes e ofertas exclusivas para assinantes.</p>
+                <form class="newsletter-form" id="newsletterForm">
+                    <input type="email" placeholder="Seu melhor e-mail" required aria-label="E-mail">
+                    <button type="submit" class="btn btn-primary">Assinar</button>
+                </form>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Aroma &amp; Grão. Todos os direitos reservados. Feito com ♥ para apreciadores de café.</p>
+        </div>
+    </footer>
+
+    <!-- Cart Drawer -->
+    <div class="cart-drawer" id="cartDrawer" aria-hidden="true">
+        <div class="cart-overlay" data-cart-close></div>
+        <aside class="cart-panel" role="dialog" aria-modal="true" aria-label="Carrinho de compras">
+            <div class="cart-head">
+                <h3><i class="ph ph-shopping-bag"></i> Seu Carrinho</h3>
+                <button class="cart-close" data-cart-close aria-label="Fechar carrinho">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+            <div class="cart-body" id="cartBody"></div>
+            <div class="cart-empty" id="cartEmpty">
+                <i class="ph ph-shopping-bag"></i>
+                <p>Seu carrinho está vazio</p>
+                <span>Adicione cafés especiais para começar o seu ritual.</span>
+            </div>
+            <div class="cart-foot" id="cartFoot">
+                <p class="cart-shipping-note" id="cartShippingNote"></p>
+                <div class="cart-subtotal">
+                    <span>Subtotal</span>
+                    <strong id="cartSubtotal">R$ 0,00</strong>
+                </div>
+                <a href="checkout.html" class="btn btn-primary cart-checkout">
+                    Ir para o Checkout <i class="ph ph-arrow-right"></i>
+                </a>
+            </div>
+        </aside>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="auth.js"></script>
+    <script src="cart.js"></script>
+    <script src="analytics.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>

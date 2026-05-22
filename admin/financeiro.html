@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financeiro | Admin — Aroma & Grão</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../supabase-client.js"></script>
+    <script src="../auth.js"></script>
+    <script src="admin.js"></script>
+</head>
+<body>
+
+<div class="admin-layout">
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="admin-sidebar-head">
+            <div class="admin-sidebar-logo">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <ellipse cx="12" cy="12" rx="7" ry="10.2" transform="rotate(33 12 12)"/>
+                    <path d="M9 4.4C12 8 12 16 15 19.6" stroke="#141010" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+                </svg>
+                <span class="admin-sidebar-logo-name">Aroma &amp; Grão</span>
+            </div>
+            <span class="admin-sidebar-badge">Admin</span>
+        </div>
+        <nav class="admin-nav">
+            <span class="admin-nav-section">Painel</span>
+            <a href="index.html" class="admin-nav-link"><i class="ph ph-squares-four"></i> Visão Geral</a>
+            <a href="pedidos.html" class="admin-nav-link"><i class="ph ph-receipt"></i> Pedidos</a>
+            <a href="clientes.html" class="admin-nav-link"><i class="ph ph-users"></i> Clientes</a>
+            <a href="analytics.html" class="admin-nav-link"><i class="ph ph-chart-line-up"></i> Analytics</a>
+            <a href="financeiro.html" class="admin-nav-link"><i class="ph ph-currency-circle-dollar"></i> Financeiro</a>
+        </nav>
+        <div class="admin-sidebar-foot">
+            <a href="../index.html"><i class="ph ph-arrow-left"></i> Ver site</a>
+            <button data-admin-logout><i class="ph ph-sign-out"></i> Sair</button>
+        </div>
+    </aside>
+
+    <div class="admin-overlay" id="adminOverlay"></div>
+
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <button class="admin-menu-btn" id="adminMenuBtn" aria-label="Menu"><i class="ph ph-list"></i></button>
+            <div class="admin-topbar-title">
+                Financeiro
+                <div class="admin-topbar-sub" id="topbarPeriod">Carregando...</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+                <select class="admin-select" id="monthPicker"></select>
+                <div class="admin-topbar-user">
+                    <span id="adminTopbarName"></span>
+                    <div class="admin-avatar" id="adminTopbarAvatar">--</div>
+                </div>
+            </div>
+        </header>
+
+        <main class="admin-content">
+
+            <!-- Sumário financeiro -->
+            <div class="finance-summary">
+                <div class="finance-card">
+                    <div class="finance-card-label">Receita bruta</div>
+                    <div class="finance-card-value gold" id="finRevenue">—</div>
+                    <div style="font-size:0.72rem;color:var(--t-faint);margin-top:4px" id="finRevenueOrders">—</div>
+                </div>
+                <div class="finance-card">
+                    <div class="finance-card-label">Gastos com anúncios</div>
+                    <div class="finance-card-value red" id="finAds">—</div>
+                    <div style="font-size:0.72rem;color:var(--t-faint);margin-top:4px" id="finAdsPlatforms">—</div>
+                </div>
+                <div class="finance-card">
+                    <div class="finance-card-label">Descontos concedidos</div>
+                    <div class="finance-card-value red" id="finDiscounts">—</div>
+                    <div style="font-size:0.72rem;color:var(--t-faint);margin-top:4px" id="finDiscountsCoupons">—</div>
+                </div>
+                <div class="finance-card">
+                    <div class="finance-card-label">Resultado estimado</div>
+                    <div class="finance-card-value" id="finProfit">—</div>
+                    <div style="font-size:0.72rem;color:var(--t-faint);margin-top:4px">Receita − anúncios − descontos</div>
+                </div>
+            </div>
+
+            <!-- Gráficos -->
+            <div class="charts-grid" style="margin-bottom:24px">
+                <div class="chart-card">
+                    <div class="chart-card-title">Receita vs. gastos com anúncios (por mês)</div>
+                    <canvas id="chartMonthly" height="220"></canvas>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-title">Gastos por plataforma</div>
+                    <canvas id="chartPlatforms" height="220"></canvas>
+                </div>
+            </div>
+
+            <!-- Lançar gasto com anúncio -->
+            <div class="admin-form-card">
+                <div class="admin-form-title"><i class="ph ph-plus-circle" style="color:var(--c-gold)"></i> Registrar gasto com anúncios</div>
+                <form id="spendForm">
+                    <div class="admin-form-grid">
+                        <div class="admin-field">
+                            <label>Plataforma</label>
+                            <select name="platform" required>
+                                <option value="">Selecionar…</option>
+                                <option>Google Ads</option>
+                                <option>Meta Ads</option>
+                                <option>TikTok Ads</option>
+                                <option>Pinterest Ads</option>
+                                <option>Influencer</option>
+                                <option>Outro</option>
+                            </select>
+                        </div>
+                        <div class="admin-field">
+                            <label>Valor (R$)</label>
+                            <input type="number" name="amount" min="0.01" step="0.01" placeholder="0,00" required>
+                        </div>
+                        <div class="admin-field">
+                            <label>Data</label>
+                            <input type="date" name="spend_date" required>
+                        </div>
+                        <div class="admin-field">
+                            <label>Descrição (opcional)</label>
+                            <input type="text" name="description" placeholder="Ex: Campanha de maio">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-admin btn-admin-primary" id="spendSubmit">
+                        <i class="ph ph-plus"></i> Registrar gasto
+                    </button>
+                    <span id="spendMsg" style="font-size:0.8rem;margin-left:12px;color:var(--t-muted)"></span>
+                </form>
+            </div>
+
+            <!-- Tabela de gastos -->
+            <div class="admin-table-card">
+                <div class="admin-table-head">
+                    <span class="admin-table-head-title">Histórico de gastos com anúncios</span>
+                    <div style="font-size:0.8rem;color:var(--t-faint)" id="spendTotal">—</div>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Plataforma</th>
+                                <th>Data</th>
+                                <th>Descrição</th>
+                                <th>Valor</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="spendBody">
+                            <tr><td colspan="5" class="admin-table-empty">
+                                <div class="admin-loading"><span class="spinner"></span> Carregando...</div>
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tabela de receita por pedido -->
+            <p class="section-title">Pedidos do período selecionado</p>
+            <div class="admin-table-card">
+                <div class="admin-table-head">
+                    <span class="admin-table-head-title" id="ordersTableTitle">Pedidos</span>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Pedido</th>
+                                <th>Data</th>
+                                <th>Tipo</th>
+                                <th>Desconto</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTableBody">
+                            <tr><td colspan="6" class="admin-table-empty">
+                                <div class="admin-loading"><span class="spinner"></span> Carregando...</div>
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script>
+document.addEventListener('admin:ready', async () => {
+    const { brl, date } = adminFmt;
+    const { esc, statusBadge } = adminUtil;
+
+    /* ----- Preenche o seletor de mês (últimos 12 meses) ----- */
+    const picker = document.getElementById('monthPicker');
+    const now    = new Date();
+    const months = [];
+    for (let i = 0; i < 12; i++) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const value = d.toISOString().slice(0, 7);
+        const label = d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+        months.push({ value, label });
+        const opt = document.createElement('option');
+        opt.value = value;
+        opt.textContent = label.charAt(0).toUpperCase() + label.slice(1);
+        picker.appendChild(opt);
+    }
+
+    /* ----- Busca dados ----- */
+    let allOrders = [], allSpend = [];
+    [allOrders, allSpend] = await Promise.all([
+        AdminData.fetchAllOrders(),
+        AdminData.fetchMarketingSpend()
+    ]);
+
+    /* ----- Gráfico mensal (últimos 6 meses) ----- */
+    const monthRevenue = {}, monthSpend = {};
+    const last6 = months.slice(0, 6).reverse();
+    last6.forEach(m => { monthRevenue[m.value] = 0; monthSpend[m.value] = 0; });
+    allOrders.forEach(o => {
+        const m = (o.date || o._createdAt || '').slice(0, 7);
+        if (monthRevenue[m] !== undefined) monthRevenue[m] += Number(o.total || 0);
+    });
+    allSpend.forEach(s => {
+        const m = (s.spend_date || '').slice(0, 7);
+        if (monthSpend[m] !== undefined) monthSpend[m] += Number(s.amount || 0);
+    });
+
+    const monthLabels = last6.map(m => m.label.split(' ')[0].substring(0, 3));
+    new Chart(document.getElementById('chartMonthly'), {
+        type: 'bar',
+        data: {
+            labels: monthLabels,
+            datasets: [
+                { label: 'Receita', data: last6.map(m => monthRevenue[m.value]), backgroundColor: 'rgba(217,168,108,0.35)', borderColor: '#D9A86C', borderWidth: 1, borderRadius: 5 },
+                { label: 'Anúncios', data: last6.map(m => monthSpend[m.value]), backgroundColor: 'rgba(248,113,113,0.25)', borderColor: '#f87171', borderWidth: 1, borderRadius: 5 }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { labels: { color: 'rgba(244,236,224,0.5)', font: { size: 10 } } } },
+            scales: {
+                x: { ticks: { color: 'rgba(244,236,224,0.45)', font: { size: 10 } }, grid: { color: 'rgba(244,236,224,0.05)' } },
+                y: { ticks: { color: 'rgba(244,236,224,0.45)', font: { size: 10 }, callback: v => 'R ' + v }, grid: { color: 'rgba(244,236,224,0.05)' }, beginAtZero: true }
+            }
+        }
+    });
+
+    /* ----- Gráfico por plataforma ----- */
+    const platformTotals = {};
+    allSpend.forEach(s => {
+        platformTotals[s.platform] = (platformTotals[s.platform] || 0) + Number(s.amount || 0);
+    });
+    const platformColors = ['#D9A86C','#f87171','#60a5fa','#4ade80','#a78bfa','#fbbf24'];
+    const platforms = Object.keys(platformTotals);
+    if (platforms.length) {
+        new Chart(document.getElementById('chartPlatforms'), {
+            type: 'doughnut',
+            data: {
+                labels: platforms,
+                datasets: [{
+                    data: platforms.map(p => platformTotals[p]),
+                    backgroundColor: platforms.map((_, i) => platformColors[i % platformColors.length]),
+                    borderWidth: 0, hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true, cutout: '65%',
+                plugins: { legend: { position: 'bottom', labels: { color: 'rgba(244,236,224,0.5)', font: { size: 10 }, padding: 10, boxWidth: 10 } } }
+            }
+        });
+    } else {
+        document.getElementById('chartPlatforms').closest('.chart-card').innerHTML =
+            '<div class="admin-table-empty"><i class="ph ph-chart-pie-slice"></i>Nenhum gasto registrado ainda</div>';
+    }
+
+    /* ----- Renderiza tabela de gastos ----- */
+    function renderSpend(spend) {
+        const tbody = document.getElementById('spendBody');
+        const totalSpend = spend.reduce((s, r) => s + Number(r.amount || 0), 0);
+        document.getElementById('spendTotal').textContent = 'Total: ' + brl(totalSpend);
+
+        if (!spend.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="admin-table-empty"><i class="ph ph-megaphone"></i>Nenhum gasto registrado</td></tr>';
+            return;
+        }
+        tbody.innerHTML = spend.map(s => `<tr>
+            <td><span class="badge badge-gold">${esc(s.platform)}</span></td>
+            <td style="white-space:nowrap;color:var(--t-muted)">${date(s.spend_date)}</td>
+            <td style="color:var(--t-muted)">${esc(s.description || '—')}</td>
+            <td style="color:#f87171;font-weight:600">${brl(s.amount)}</td>
+            <td><button class="btn-admin btn-admin-danger btn-admin-sm" data-del="${esc(s.id)}"><i class="ph ph-trash"></i></button></td>
+        </tr>`).join('');
+    }
+
+    /* ----- Atualiza painel conforme mês selecionado ----- */
+    function updatePeriod() {
+        const selectedMonth = picker.value;
+        const label = picker.options[picker.selectedIndex]?.text || '';
+        document.getElementById('topbarPeriod').textContent = 'Período: ' + label;
+
+        const periodOrders = allOrders.filter(o => (o.date || o._createdAt || '').slice(0, 7) === selectedMonth);
+        const periodSpend  = allSpend.filter(s => (s.spend_date || '').slice(0, 7) === selectedMonth);
+
+        const revenue   = periodOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+        const ads       = periodSpend.reduce((s, r) => s + Number(r.amount || 0), 0);
+        const discounts = periodOrders.reduce((s, o) => s + Number(o.discount || 0), 0);
+        const profit    = revenue - ads - discounts;
+
+        document.getElementById('finRevenue').textContent         = brl(revenue);
+        document.getElementById('finRevenueOrders').textContent   = periodOrders.length + ' pedidos';
+        document.getElementById('finAds').textContent             = brl(ads);
+        const platforms = [...new Set(periodSpend.map(s => s.platform))].join(', ');
+        document.getElementById('finAdsPlatforms').textContent    = platforms || 'Nenhum gasto registrado';
+        document.getElementById('finDiscounts').textContent       = brl(discounts);
+        document.getElementById('finDiscountsCoupons').textContent = discounts > 0 ? 'via cupons' : 'Nenhum desconto';
+
+        const profitEl = document.getElementById('finProfit');
+        profitEl.textContent = brl(profit);
+        profitEl.className   = 'finance-card-value ' + (profit >= 0 ? 'green' : 'red');
+
+        /* Tabela de pedidos do período */
+        const title = document.getElementById('ordersTableTitle');
+        title.textContent = periodOrders.length + ' pedido' + (periodOrders.length !== 1 ? 's' : '') + ' em ' + label;
+        const tbody = document.getElementById('ordersTableBody');
+        if (!periodOrders.length) {
+            tbody.innerHTML = '<tr><td colspan="6" class="admin-table-empty"><i class="ph ph-receipt"></i>Nenhum pedido neste período</td></tr>';
+        } else {
+            tbody.innerHTML = periodOrders.map(o => `<tr>
+                <td><strong style="color:var(--t-bright);font-size:0.8rem">${esc(o.id || o._id)}</strong></td>
+                <td style="white-space:nowrap;color:var(--t-muted)">${date(o.date || o._createdAt)}</td>
+                <td>${esc(o.type || 'Compra')}</td>
+                <td style="color:${Number(o.discount)>0?'#4ade80':'var(--t-faint)'}">${Number(o.discount)>0 ? '−'+brl(o.discount) : '—'}</td>
+                <td style="color:var(--c-gold);font-weight:600">${brl(o.total)}</td>
+                <td>${statusBadge(o.status)}</td>
+            </tr>`).join('');
+        }
+
+        renderSpend(periodSpend);
+    }
+
+    picker.addEventListener('change', updatePeriod);
+    updatePeriod();
+
+    /* ----- Formulário de lançamento ----- */
+    const spendForm = document.getElementById('spendForm');
+    const spendMsg  = document.getElementById('spendMsg');
+    const submitBtn = document.getElementById('spendSubmit');
+
+    /* Define data de hoje por padrão */
+    spendForm.querySelector('[name="spend_date"]').value = now.toISOString().slice(0, 10);
+
+    spendForm.addEventListener('submit', async e => {
+        e.preventDefault();
+        const fd = new FormData(spendForm);
+        const record = {
+            platform:    fd.get('platform'),
+            amount:      parseFloat(fd.get('amount')),
+            description: fd.get('description') || null,
+            spend_date:  fd.get('spend_date')
+        };
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner"></span> Salvando...';
+        spendMsg.textContent = '';
+
+        const ok = await AdminData.addMarketingSpend(record);
+        if (ok) {
+            allSpend.unshift({ ...record, id: crypto.randomUUID(), created_at: new Date().toISOString() });
+            spendMsg.textContent = '✓ Registrado com sucesso';
+            spendMsg.style.color = '#4ade80';
+            spendForm.reset();
+            spendForm.querySelector('[name="spend_date"]').value = now.toISOString().slice(0, 10);
+            updatePeriod();
+        } else {
+            spendMsg.textContent = 'Erro ao salvar. Tente novamente.';
+            spendMsg.style.color = '#f87171';
+        }
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="ph ph-plus"></i> Registrar gasto';
+        setTimeout(() => { spendMsg.textContent = ''; }, 4000);
+    });
+
+    /* ----- Deletar gasto ----- */
+    document.getElementById('spendBody').addEventListener('click', async e => {
+        const btn = e.target.closest('[data-del]');
+        if (!btn) return;
+        if (!confirm('Remover este lançamento?')) return;
+        const id = btn.dataset.del;
+        btn.disabled = true;
+        const ok = await AdminData.deleteMarketingSpend(id);
+        if (ok) {
+            allSpend = allSpend.filter(s => s.id !== id);
+            updatePeriod();
+        } else {
+            btn.disabled = false;
+        }
+    });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics | Admin — Aroma & Grão</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../supabase-client.js"></script>
+    <script src="../auth.js"></script>
+    <script src="admin.js"></script>
+</head>
+<body>
+
+<div class="admin-layout">
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="admin-sidebar-head">
+            <div class="admin-sidebar-logo">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <ellipse cx="12" cy="12" rx="7" ry="10.2" transform="rotate(33 12 12)"/>
+                    <path d="M9 4.4C12 8 12 16 15 19.6" stroke="#141010" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+                </svg>
+                <span class="admin-sidebar-logo-name">Aroma &amp; Grão</span>
+            </div>
+            <span class="admin-sidebar-badge">Admin</span>
+        </div>
+
+        <nav class="admin-nav">
+            <span class="admin-nav-section">Painel</span>
+            <a href="index.html" class="admin-nav-link">
+                <i class="ph ph-squares-four"></i> Visão Geral
+            </a>
+            <a href="pedidos.html" class="admin-nav-link">
+                <i class="ph ph-receipt"></i> Pedidos
+            </a>
+            <a href="clientes.html" class="admin-nav-link">
+                <i class="ph ph-users"></i> Clientes
+            </a>
+            <a href="analytics.html" class="admin-nav-link">
+                <i class="ph ph-chart-line-up"></i> Analytics
+            </a>
+            <a href="financeiro.html" class="admin-nav-link">
+                <i class="ph ph-currency-circle-dollar"></i> Financeiro
+            </a>
+        </nav>
+
+        <div class="admin-sidebar-foot">
+            <a href="../index.html"><i class="ph ph-arrow-left"></i> Ver site</a>
+            <button data-admin-logout><i class="ph ph-sign-out"></i> Sair</button>
+        </div>
+    </aside>
+
+    <div class="admin-overlay" id="adminOverlay"></div>
+
+    <!-- Área principal -->
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <button class="admin-menu-btn" id="adminMenuBtn" aria-label="Menu">
+                <i class="ph ph-list"></i>
+            </button>
+            <div class="admin-topbar-title">
+                Analytics de Visitantes
+                <div class="admin-topbar-sub" id="topbarPeriod">Carregando...</div>
+            </div>
+            <div class="admin-topbar-user">
+                <span id="adminTopbarName"></span>
+                <div class="admin-avatar" id="adminTopbarAvatar">--</div>
+            </div>
+        </header>
+
+        <main class="admin-content">
+
+            <!-- Aviso: tabela não criada -->
+            <div class="setup-banner" id="setupBanner" hidden>
+                <i class="ph ph-warning-circle"></i>
+                <div>
+                    <strong>Sistema de analytics ainda não ativado.</strong>
+                    <p>Abra o <b>SQL Editor</b> do Supabase e rode o arquivo
+                    <code>analytics-setup.sql</code>. Depois recarregue esta página.</p>
+                </div>
+            </div>
+
+            <!-- Barra de controles -->
+            <div class="analytics-toolbar" id="analyticsToolbar" hidden>
+                <div class="period-switch" id="periodSwitch">
+                    <button data-days="7">7 dias</button>
+                    <button data-days="30" class="active">30 dias</button>
+                    <button data-days="90">90 dias</button>
+                </div>
+                <div class="toolbar-right">
+                    <span class="live-badge" id="liveBadge">
+                        <span class="live-dot"></span>
+                        <b id="onlineCount">0</b> online agora
+                    </span>
+                    <button class="btn-admin btn-admin-ghost btn-admin-sm" id="refreshBtn">
+                        <i class="ph ph-arrow-clockwise"></i> Atualizar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Estado de carregamento -->
+            <div class="admin-loading" id="loadingState">
+                <span class="spinner"></span> Carregando dados de analytics...
+            </div>
+
+            <!-- Conteúdo -->
+            <div id="analyticsContent" hidden>
+
+                <!-- KPIs -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-card-header">
+                            <span class="kpi-card-label">Visitas</span>
+                            <div class="kpi-card-icon"><i class="ph ph-door-open"></i></div>
+                        </div>
+                        <div class="kpi-card-value" id="kpiVisits">—</div>
+                        <div class="kpi-card-sub">Sessões no período</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-card-header">
+                            <span class="kpi-card-label">Visitantes únicos</span>
+                            <div class="kpi-card-icon"><i class="ph ph-users-three"></i></div>
+                        </div>
+                        <div class="kpi-card-value" id="kpiVisitors">—</div>
+                        <div class="kpi-card-sub" id="kpiVisitorsSub">—</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-card-header">
+                            <span class="kpi-card-label">Visualizações de página</span>
+                            <div class="kpi-card-icon"><i class="ph ph-eye"></i></div>
+                        </div>
+                        <div class="kpi-card-value" id="kpiPageviews">—</div>
+                        <div class="kpi-card-sub" id="kpiPageviewsSub">—</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-card-header">
+                            <span class="kpi-card-label">Tempo médio na visita</span>
+                            <div class="kpi-card-icon"><i class="ph ph-clock"></i></div>
+                        </div>
+                        <div class="kpi-card-value" id="kpiAvgTime">—</div>
+                        <div class="kpi-card-sub">Da 1ª à última interação</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-card-header">
+                            <span class="kpi-card-label">Taxa de conversão</span>
+                            <div class="kpi-card-icon"><i class="ph ph-target"></i></div>
+                        </div>
+                        <div class="kpi-card-value" id="kpiConversion">—</div>
+                        <div class="kpi-card-sub" id="kpiConversionSub">Visitas que compraram</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-card-header">
+                            <span class="kpi-card-label">Taxa de rejeição</span>
+                            <div class="kpi-card-icon"><i class="ph ph-arrow-u-up-left"></i></div>
+                        </div>
+                        <div class="kpi-card-value" id="kpiBounce">—</div>
+                        <div class="kpi-card-sub">Saíram vendo só 1 página</div>
+                    </div>
+                </div>
+
+                <!-- Funil de conversão -->
+                <p class="section-title">Funil de Conversão</p>
+                <div class="chart-card" style="margin-bottom:24px">
+                    <div class="funnel" id="funnel">
+                        <div class="admin-loading"><span class="spinner"></span></div>
+                    </div>
+                </div>
+
+                <!-- Gráficos -->
+                <p class="section-title">Tráfego</p>
+                <div class="chart-card" style="margin-bottom:24px">
+                    <div class="chart-card-title">Visitas e visitantes por dia</div>
+                    <div class="chart-wrap">
+                        <canvas id="chartVisits" height="200"></canvas>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-card-title">Origem do tráfego</div>
+                        <div class="chart-wrap">
+                            <canvas id="chartSource" height="220"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-card-title">Dispositivos</div>
+                        <div class="chart-wrap">
+                            <canvas id="chartDevice" height="220"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card" style="margin:24px 0">
+                    <div class="chart-card-title">Páginas mais visitadas</div>
+                    <div class="chart-wrap">
+                        <canvas id="chartPages" height="160"></canvas>
+                    </div>
+                </div>
+
+                <!-- Tabelas lado a lado -->
+                <div class="analytics-cols">
+                    <!-- Produtos mais vistos -->
+                    <div class="admin-table-card">
+                        <div class="admin-table-head">
+                            <span class="admin-table-head-title">Produtos mais visualizados</span>
+                        </div>
+                        <div class="admin-table-wrap">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr><th>Produto</th><th>Views</th><th>No carrinho</th></tr>
+                                </thead>
+                                <tbody id="topProductsBody">
+                                    <tr><td colspan="3" class="admin-table-empty">—</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Atividade em tempo real -->
+                    <div class="admin-table-card">
+                        <div class="admin-table-head">
+                            <span class="admin-table-head-title">
+                                Atividade em tempo real
+                                <span class="live-dot" style="margin-left:6px"></span>
+                            </span>
+                        </div>
+                        <ul class="realtime-feed" id="realtimeFeed">
+                            <li class="realtime-empty">Aguardando atividade de visitantes...</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+document.addEventListener('admin:ready', () => {
+
+    const { dateShort } = adminFmt;
+    const { esc }       = adminUtil;
+
+    /* ---------- Elementos ---------- */
+    const loadingState    = document.getElementById('loadingState');
+    const analyticsContent= document.getElementById('analyticsContent');
+    const analyticsToolbar= document.getElementById('analyticsToolbar');
+    const setupBanner     = document.getElementById('setupBanner');
+    const realtimeFeed    = document.getElementById('realtimeFeed');
+
+    let periodDays = 30;
+    let allEvents  = [];               /* eventos do período carregado */
+    let liveEvents = [];               /* eventos recentes p/ "online agora" */
+    const charts   = {};               /* instâncias Chart.js p/ destruir antes de recriar */
+
+    /* ---------- Rótulos ---------- */
+    const EVENT_LABEL = {
+        session_start:  'Nova visita',
+        page_view:      'Página vista',
+        product_view:   'Viu produto',
+        add_to_cart:    'Adicionou ao carrinho',
+        begin_checkout: 'Iniciou checkout',
+        purchase:       'Compra finalizada'
+    };
+    const EVENT_ICON = {
+        session_start:  'ph-door-open',
+        page_view:      'ph-eye',
+        product_view:   'ph-coffee',
+        add_to_cart:    'ph-shopping-cart-simple',
+        begin_checkout: 'ph-credit-card',
+        purchase:       'ph-check-circle'
+    };
+    const SOURCE_COLORS = {
+        'Direto': '#60a5fa', 'Busca orgânica': '#4ade80', 'Social': '#a78bfa',
+        'Tráfego pago': '#D9A86C', 'Referência': '#fbbf24', 'E-mail': '#f87171',
+        'Campanha': '#34d399', 'Interno': '#9ca3af'
+    };
+
+    /* ---------- Formatadores ---------- */
+    function fmtDuration(sec) {
+        sec = Math.round(sec || 0);
+        if (sec < 60) return sec + 's';
+        const m = Math.floor(sec / 60), s = sec % 60;
+        return s ? (m + 'm ' + s + 's') : (m + 'm');
+    }
+    function pct(part, total) {
+        if (!total) return '0%';
+        return (part / total * 100).toFixed(1).replace('.0', '') + '%';
+    }
+    function timeAgo(iso) {
+        const diff = (Date.now() - new Date(iso).getTime()) / 1000;
+        if (diff < 60)   return 'agora';
+        if (diff < 3600) return Math.floor(diff / 60) + ' min';
+        if (diff < 86400)return Math.floor(diff / 3600) + ' h';
+        return Math.floor(diff / 86400) + ' d';
+    }
+
+    /* ============================================================
+       Agrupa os eventos por sessão (uma "visita")
+       ============================================================ */
+    function buildSessions(events) {
+        const map = {};
+        /* eventos vêm mais novos primeiro; processa do mais antigo */
+        for (let i = events.length - 1; i >= 0; i--) {
+            const e = events[i];
+            let s = map[e.session_id];
+            if (!s) {
+                s = map[e.session_id] = {
+                    sessionId: e.session_id,
+                    visitorId: e.visitor_id,
+                    firstTs:   e.created_at,
+                    lastTs:    e.created_at,
+                    pageViews: 0,
+                    source:    e.traffic_source || 'Direto',
+                    device:    e.device || 'desktop',
+                    entryPage: e.page || '/',
+                    converted: false
+                };
+            }
+            s.lastTs = e.created_at;
+            if (e.event_type === 'page_view') s.pageViews++;
+            if (e.event_type === 'purchase')  s.converted = true;
+        }
+        return Object.values(map);
+    }
+
+    /* ============================================================
+       Renderização principal
+       ============================================================ */
+    function render() {
+        const events   = allEvents;
+        const sessions = buildSessions(events);
+
+        /* ---- Métricas base ---- */
+        const visits      = sessions.length;
+        const visitors    = new Set(sessions.map(s => s.visitorId)).size;
+        const pageviews   = events.filter(e => e.event_type === 'page_view').length;
+        const productViews= events.filter(e => e.event_type === 'product_view').length;
+        const addToCarts  = events.filter(e => e.event_type === 'add_to_cart').length;
+        const purchases   = events.filter(e => e.event_type === 'purchase').length;
+        const convertedSessions = sessions.filter(s => s.converted).length;
+        const bounced     = sessions.filter(s => s.pageViews <= 1).length;
+
+        const durations   = sessions.map(s =>
+            (new Date(s.lastTs) - new Date(s.firstTs)) / 1000);
+        const avgTime     = durations.length
+            ? durations.reduce((a, b) => a + b, 0) / durations.length : 0;
+        const newVisitors = sessions.filter((s, i, arr) =>
+            arr.findIndex(x => x.visitorId === s.visitorId) === i).length;
+
+        /* ---- KPIs ---- */
+        document.getElementById('kpiVisits').textContent      = visits.toLocaleString('pt-BR');
+        document.getElementById('kpiVisitors').textContent    = visitors.toLocaleString('pt-BR');
+        document.getElementById('kpiVisitorsSub').textContent =
+            (visits ? (visits / Math.max(visitors,1)).toFixed(1) : '0') + ' visitas por pessoa';
+        document.getElementById('kpiPageviews').textContent   = pageviews.toLocaleString('pt-BR');
+        document.getElementById('kpiPageviewsSub').textContent=
+            (visits ? (pageviews / visits).toFixed(1) : '0') + ' páginas por visita';
+        document.getElementById('kpiAvgTime').textContent     = fmtDuration(avgTime);
+        document.getElementById('kpiConversion').textContent  = pct(convertedSessions, visits);
+        document.getElementById('kpiConversionSub').textContent =
+            convertedSessions + ' de ' + visits + ' visitas compraram';
+        document.getElementById('kpiBounce').textContent      = pct(bounced, visits);
+
+        /* ---- Funil de conversão ---- */
+        renderFunnel([
+            { label: 'Visitaram o site',     value: visits,       icon: 'ph-door-open' },
+            { label: 'Viram produtos',       value: productViews, icon: 'ph-coffee' },
+            { label: 'Adicionaram ao carrinho', value: addToCarts, icon: 'ph-shopping-cart-simple' },
+            { label: 'Finalizaram a compra', value: purchases,    icon: 'ph-check-circle' }
+        ]);
+
+        /* ---- Gráfico: visitas por dia ---- */
+        renderVisitsChart(sessions);
+
+        /* ---- Gráfico: origem do tráfego ---- */
+        const sourceCount = {};
+        sessions.forEach(s => { sourceCount[s.source] = (sourceCount[s.source] || 0) + 1; });
+        renderDoughnut('chartSource', sourceCount,
+            Object.keys(sourceCount).map(k => SOURCE_COLORS[k] || '#9ca3af'));
+
+        /* ---- Gráfico: dispositivos ---- */
+        const deviceCount = {};
+        sessions.forEach(s => {
+            const d = s.device === 'mobile' ? 'Celular'
+                    : s.device === 'tablet' ? 'Tablet' : 'Computador';
+            deviceCount[d] = (deviceCount[d] || 0) + 1;
+        });
+        renderDoughnut('chartDevice', deviceCount, ['#D9A86C', '#a78bfa', '#60a5fa']);
+
+        /* ---- Gráfico: páginas mais visitadas ---- */
+        const pageCount = {};
+        events.filter(e => e.event_type === 'page_view').forEach(e => {
+            const p = e.page || '/';
+            pageCount[p] = (pageCount[p] || 0) + 1;
+        });
+        renderPagesChart(pageCount);
+
+        /* ---- Tabela: produtos mais vistos ---- */
+        renderTopProducts(events);
+    }
+
+    /* ---------- Funil ---------- */
+    function renderFunnel(steps) {
+        const max = steps[0].value || 1;
+        document.getElementById('funnel').innerHTML = steps.map((step, i) => {
+            const width = Math.max((step.value / max) * 100, 2);
+            const prev  = i > 0 ? steps[i - 1].value : null;
+            const rate  = prev != null
+                ? '<span class="funnel-rate">' + pct(step.value, prev) + ' do passo anterior</span>'
+                : '<span class="funnel-rate">100%</span>';
+            return `
+                <div class="funnel-row">
+                    <div class="funnel-info">
+                        <i class="ph ${step.icon}"></i>
+                        <span class="funnel-label">${esc(step.label)}</span>
+                    </div>
+                    <div class="funnel-track">
+                        <div class="funnel-fill" style="width:${width}%">
+                            <b>${step.value.toLocaleString('pt-BR')}</b>
+                        </div>
+                    </div>
+                    ${rate}
+                </div>`;
+        }).join('');
+    }
+
+    /* ---------- Gráfico de visitas por dia ---------- */
+    function renderVisitsChart(sessions) {
+        const labels = [], keys = [], visitsArr = [], visitorsArr = [];
+        const visitorsByDay = {};
+        for (let i = periodDays - 1; i >= 0; i--) {
+            const d = new Date(); d.setDate(d.getDate() - i);
+            const key = d.toISOString().slice(0, 10);
+            keys.push(key); labels.push(dateShort(d));
+            visitsArr.push(0); visitorsByDay[key] = new Set();
+        }
+        sessions.forEach(s => {
+            const key = (s.firstTs || '').slice(0, 10);
+            const idx = keys.indexOf(key);
+            if (idx >= 0) { visitsArr[idx]++; visitorsByDay[key].add(s.visitorId); }
+        });
+        keys.forEach(k => visitorsArr.push(visitorsByDay[k].size));
+
+        if (charts.visits) charts.visits.destroy();
+        charts.visits = new Chart(document.getElementById('chartVisits'), {
+            type: 'line',
+            data: {
+                labels,
+                datasets: [
+                    {
+                        label: 'Visitas', data: visitsArr, fill: true,
+                        borderColor: '#D9A86C', backgroundColor: 'rgba(217,168,108,0.10)',
+                        tension: 0.4, borderWidth: 2, pointRadius: 2, pointBackgroundColor: '#D9A86C'
+                    },
+                    {
+                        label: 'Visitantes únicos', data: visitorsArr, fill: false,
+                        borderColor: '#60a5fa', backgroundColor: '#60a5fa',
+                        tension: 0.4, borderWidth: 2, pointRadius: 2, borderDash: [5, 4]
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { labels: { color: 'rgba(244,236,224,0.6)', font: { size: 11 }, boxWidth: 12 } } },
+                scales: {
+                    x: { ticks: { color: 'rgba(244,236,224,0.45)', maxTicksLimit: 8, font: { size: 10 } }, grid: { color: 'rgba(244,236,224,0.05)' } },
+                    y: { ticks: { color: 'rgba(244,236,224,0.45)', font: { size: 10 }, precision: 0 }, grid: { color: 'rgba(244,236,224,0.05)' }, beginAtZero: true }
+                }
+            }
+        });
+    }
+
+    /* ---------- Doughnut genérico ---------- */
+    function renderDoughnut(canvasId, countObj, colors) {
+        if (charts[canvasId]) charts[canvasId].destroy();
+        const keys = Object.keys(countObj);
+        charts[canvasId] = new Chart(document.getElementById(canvasId), {
+            type: 'doughnut',
+            data: {
+                labels: keys.length ? keys : ['Sem dados'],
+                datasets: [{
+                    data: keys.length ? Object.values(countObj) : [1],
+                    backgroundColor: keys.length ? colors : ['#3a322c'],
+                    borderWidth: 0, hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true, cutout: '66%',
+                plugins: { legend: { position: 'bottom', labels: { color: 'rgba(244,236,224,0.55)', font: { size: 10 }, padding: 12, boxWidth: 10 } } }
+            }
+        });
+    }
+
+    /* ---------- Páginas mais visitadas ---------- */
+    function renderPagesChart(pageCount) {
+        const top = Object.entries(pageCount).sort((a, b) => b[1] - a[1]).slice(0, 8);
+        if (charts.pages) charts.pages.destroy();
+        charts.pages = new Chart(document.getElementById('chartPages'), {
+            type: 'bar',
+            data: {
+                labels: top.map(t => t[0]),
+                datasets: [{
+                    label: 'Visualizações', data: top.map(t => t[1]),
+                    backgroundColor: 'rgba(217,168,108,0.35)', borderColor: '#D9A86C',
+                    borderWidth: 1, borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true, indexAxis: 'y',
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { ticks: { color: 'rgba(244,236,224,0.45)', font: { size: 10 }, precision: 0 }, grid: { color: 'rgba(244,236,224,0.05)' }, beginAtZero: true },
+                    y: { ticks: { color: 'rgba(244,236,224,0.6)', font: { size: 11 } }, grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    /* ---------- Tabela de produtos mais vistos ---------- */
+    function renderTopProducts(events) {
+        const views = {}, carts = {};
+        events.forEach(e => {
+            const name = e.product_name || e.product_id;
+            if (!name) return;
+            if (e.event_type === 'product_view') views[name] = (views[name] || 0) + 1;
+            if (e.event_type === 'add_to_cart')  carts[name] = (carts[name] || 0) + 1;
+        });
+        const names = Object.keys(views).length ? Object.keys(views) : Object.keys(carts);
+        const rows = names
+            .map(n => ({ name: n, v: views[n] || 0, c: carts[n] || 0 }))
+            .sort((a, b) => b.v - a.v || b.c - a.c)
+            .slice(0, 8);
+
+        const tbody = document.getElementById('topProductsBody');
+        tbody.innerHTML = rows.length
+            ? rows.map(r => `<tr>
+                  <td><strong style="color:var(--t-bright)">${esc(r.name)}</strong></td>
+                  <td>${r.v}</td>
+                  <td style="color:var(--c-gold)">${r.c}</td>
+              </tr>`).join('')
+            : '<tr><td colspan="3" class="admin-table-empty">Nenhuma visualização de produto ainda</td></tr>';
+    }
+
+    /* ============================================================
+       Atividade em tempo real
+       ============================================================ */
+    function feedItemHtml(e) {
+        const icon = EVENT_ICON[e.event_type] || 'ph-circle';
+        const label = EVENT_LABEL[e.event_type] || e.event_type;
+        const extra = e.product_name ? ' · ' + esc(e.product_name)
+                    : (e.page ? ' · ' + esc(e.page) : '');
+        return `<li class="realtime-item">
+            <span class="realtime-icon evt-${esc(e.event_type)}"><i class="ph ${icon}"></i></span>
+            <span class="realtime-text">${esc(label)}${extra}
+                <small>${esc(e.traffic_source || '')}</small></span>
+            <span class="realtime-time">${timeAgo(e.created_at)}</span>
+        </li>`;
+    }
+
+    function renderFeed() {
+        const recent = liveEvents.slice(0, 30);
+        realtimeFeed.innerHTML = recent.length
+            ? recent.map(feedItemHtml).join('')
+            : '<li class="realtime-empty">Aguardando atividade de visitantes...</li>';
+    }
+
+    function updateOnlineCount() {
+        const cutoff = Date.now() - 5 * 60 * 1000;   /* últimos 5 min */
+        const online = new Set(
+            liveEvents.filter(e => new Date(e.created_at).getTime() >= cutoff)
+                      .map(e => e.session_id)
+        ).size;
+        document.getElementById('onlineCount').textContent = online;
+    }
+
+    /* ============================================================
+       Carregamento
+       ============================================================ */
+    async function load() {
+        loadingState.hidden = false;
+        analyticsContent.hidden = true;
+
+        const since = new Date();
+        since.setDate(since.getDate() - periodDays);
+        const events = await AdminData.fetchAnalyticsEvents(since);
+
+        /* tabela ainda não existe no Supabase */
+        if (events === null) {
+            loadingState.hidden = true;
+            setupBanner.hidden = false;
+            return;
+        }
+
+        allEvents  = events;
+        liveEvents = events.slice(0, 60);   /* já vêm ordenados do mais novo */
+
+        loadingState.hidden    = true;
+        analyticsToolbar.hidden = false;
+        analyticsContent.hidden = false;
+
+        document.getElementById('topbarPeriod').textContent =
+            'Últimos ' + periodDays + ' dias · ' + allEvents.length + ' eventos registrados';
+
+        render();
+        renderFeed();
+        updateOnlineCount();
+    }
+
+    /* ---------- Troca de período ---------- */
+    document.getElementById('periodSwitch').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-days]');
+        if (!btn) return;
+        document.querySelectorAll('#periodSwitch button')
+            .forEach(b => b.classList.toggle('active', b === btn));
+        periodDays = Number(btn.dataset.days);
+        load();
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', load);
+
+    /* ---------- Realtime: novos eventos ao vivo ---------- */
+    function subscribeRealtime() {
+        if (!window.supabaseClient) return;
+        window.supabaseClient
+            .channel('analytics-live')
+            .on('postgres_changes',
+                { event: 'INSERT', schema: 'public', table: 'analytics_events' },
+                (payload) => {
+                    const row = payload.new;
+                    if (!row) return;
+                    liveEvents.unshift(row);
+                    if (liveEvents.length > 80) liveEvents.pop();
+                    allEvents.unshift(row);
+                    renderFeed();
+                    updateOnlineCount();
+                })
+            .subscribe();
+    }
+
+    /* atualiza os "X min atrás" e o contador de online a cada 30s */
+    setInterval(() => { renderFeed(); updateOnlineCount(); }, 30000);
+
+    load();
+    subscribeRealtime();
+});
+</script>
+</body>
+</html>

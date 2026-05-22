@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrar | Aroma & Grão</title>
+    <meta name="description" content="Acesse a sua conta Aroma & Grão.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="auth.js"></script>
+    <script src="analytics.js"></script>
+    <script>
+        /* Se já está logado, sai da tela de login (verificação assíncrona).
+           Em modo de recuperação de senha (?reset=1) NÃO redireciona. */
+        if (typeof Auth !== 'undefined' &&
+            new URLSearchParams(location.search).get('reset') !== '1') {
+            Auth.redirectIfLoggedIn('conta.html');
+        }
+    </script>
+</head>
+<body class="auth-page">
+
+    <main class="auth-split">
+
+        <!-- Brand panel -->
+        <aside class="auth-aside">
+            <div class="auth-aside-bg" aria-hidden="true"></div>
+            <div class="auth-aside-overlay" aria-hidden="true"></div>
+            <div class="auth-aside-content">
+                <a href="index.html" class="auth-aside-logo">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <ellipse cx="12" cy="12" rx="7" ry="10.2" transform="rotate(33 12 12)" fill="#D4A373"/>
+                        <path d="M9 4.4C12 8 12 16 15 19.6" stroke="#1A1110" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+                    </svg>
+                    Aroma <span>&amp;</span> Grão
+                </a>
+                <div class="auth-aside-text">
+                    <span class="eyebrow eyebrow-light">Clube de Apreciadores</span>
+                    <h2>O seu ritual de café, agora ainda mais pessoal.</h2>
+                    <p>Acesse a sua conta para acompanhar pedidos, salvar seus cafés favoritos e desbloquear vantagens exclusivas.</p>
+                </div>
+                <ul class="auth-aside-perks">
+                    <li><i class="ph ph-heart"></i> Salve os seus cafés favoritos</li>
+                    <li><i class="ph ph-receipt"></i> Acompanhe o histórico de pedidos</li>
+                    <li><i class="ph ph-star"></i> Ofertas e lotes exclusivos</li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Form panel -->
+        <section class="auth-main">
+            <div class="auth-card">
+                <a href="index.html" class="auth-back"><i class="ph ph-arrow-left"></i> Voltar ao site</a>
+
+                <div class="auth-tabs" role="tablist">
+                    <button class="auth-tab active" data-tab="login" role="tab" aria-selected="true">Entrar</button>
+                    <button class="auth-tab" data-tab="register" role="tab" aria-selected="false">Criar Conta</button>
+                </div>
+
+                <!-- ===== LOGIN ===== -->
+                <form class="auth-panel" id="panelLogin" novalidate>
+                    <div class="auth-head">
+                        <h1>Bem-vindo de volta</h1>
+                        <p>Entre para continuar a sua experiência.</p>
+                    </div>
+
+                    <div class="auth-error" id="loginError" hidden></div>
+
+                    <div class="auth-field">
+                        <label for="loginEmail">E-mail</label>
+                        <div class="auth-input">
+                            <i class="ph ph-envelope-simple"></i>
+                            <input type="email" id="loginEmail" placeholder="seu@email.com" autocomplete="email">
+                        </div>
+                        <span class="field-error" data-error-for="loginEmail"></span>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="loginPassword">Senha</label>
+                        <div class="auth-input">
+                            <i class="ph ph-lock-simple"></i>
+                            <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+                            <button type="button" class="pw-toggle" aria-label="Mostrar senha"><i class="ph ph-eye"></i></button>
+                        </div>
+                        <span class="field-error" data-error-for="loginPassword"></span>
+                    </div>
+
+                    <div class="auth-row">
+                        <label class="auth-check">
+                            <input type="checkbox" id="loginRemember" checked>
+                            <span>Manter conectado</span>
+                        </label>
+                        <button type="button" class="auth-link" data-goto="forgot">Esqueci minha senha</button>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary auth-submit" id="loginSubmit">Entrar</button>
+
+                    <p class="auth-switch">Ainda não tem conta? <button type="button" class="auth-link" data-goto="register">Criar conta</button></p>
+                </form>
+
+                <!-- ===== REGISTER ===== -->
+                <form class="auth-panel" id="panelRegister" hidden novalidate>
+                    <div class="auth-head">
+                        <h1>Crie a sua conta</h1>
+                        <p>Junte-se ao clube de apreciadores de café especial.</p>
+                    </div>
+
+                    <div class="auth-error" id="registerError" hidden></div>
+                    <div class="auth-success" id="registerSuccess" hidden></div>
+
+                    <div class="auth-field">
+                        <label for="regName">Nome completo</label>
+                        <div class="auth-input">
+                            <i class="ph ph-user"></i>
+                            <input type="text" id="regName" placeholder="Seu nome" autocomplete="name">
+                        </div>
+                        <span class="field-error" data-error-for="regName"></span>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="regEmail">E-mail</label>
+                        <div class="auth-input">
+                            <i class="ph ph-envelope-simple"></i>
+                            <input type="email" id="regEmail" placeholder="seu@email.com" autocomplete="email">
+                        </div>
+                        <span class="field-error" data-error-for="regEmail"></span>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="regPassword">Senha</label>
+                        <div class="auth-input">
+                            <i class="ph ph-lock-simple"></i>
+                            <input type="password" id="regPassword" placeholder="Mínimo 8 caracteres" autocomplete="new-password">
+                            <button type="button" class="pw-toggle" aria-label="Mostrar senha"><i class="ph ph-eye"></i></button>
+                        </div>
+                        <div class="pw-strength" id="pwStrength" hidden>
+                            <div class="pw-strength-track"><div class="pw-strength-fill"></div></div>
+                            <span class="pw-strength-label"></span>
+                        </div>
+                        <span class="field-error" data-error-for="regPassword"></span>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="regConfirm">Confirmar senha</label>
+                        <div class="auth-input">
+                            <i class="ph ph-lock-key"></i>
+                            <input type="password" id="regConfirm" placeholder="Repita a senha" autocomplete="new-password">
+                            <button type="button" class="pw-toggle" aria-label="Mostrar senha"><i class="ph ph-eye"></i></button>
+                        </div>
+                        <span class="field-error" data-error-for="regConfirm"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary auth-submit" id="registerSubmit">Criar Conta</button>
+
+                    <p class="auth-switch">Já tem uma conta? <button type="button" class="auth-link" data-goto="login">Entrar</button></p>
+                </form>
+
+                <!-- ===== FORGOT PASSWORD ===== -->
+                <form class="auth-panel" id="panelForgot" hidden novalidate>
+                    <div class="auth-head">
+                        <h1>Recuperar senha</h1>
+                        <p>Informe o seu e-mail para redefinir a sua senha.</p>
+                    </div>
+
+                    <div class="auth-error" id="forgotError" hidden></div>
+                    <div class="auth-success" id="forgotSuccess" hidden></div>
+
+                    <div class="auth-field">
+                        <label for="forgotEmail">E-mail da conta</label>
+                        <div class="auth-input">
+                            <i class="ph ph-envelope-simple"></i>
+                            <input type="email" id="forgotEmail" placeholder="seu@email.com" autocomplete="email">
+                        </div>
+                        <span class="field-error" data-error-for="forgotEmail"></span>
+                    </div>
+
+                    <div id="forgotResetFields" hidden>
+                        <div class="auth-field">
+                            <label for="forgotPassword">Nova senha</label>
+                            <div class="auth-input">
+                                <i class="ph ph-lock-simple"></i>
+                                <input type="password" id="forgotPassword" placeholder="Mínimo 8 caracteres" autocomplete="new-password">
+                                <button type="button" class="pw-toggle" aria-label="Mostrar senha"><i class="ph ph-eye"></i></button>
+                            </div>
+                            <span class="field-error" data-error-for="forgotPassword"></span>
+                        </div>
+                        <div class="auth-field">
+                            <label for="forgotConfirm">Confirmar nova senha</label>
+                            <div class="auth-input">
+                                <i class="ph ph-lock-key"></i>
+                                <input type="password" id="forgotConfirm" placeholder="Repita a nova senha" autocomplete="new-password">
+                                <button type="button" class="pw-toggle" aria-label="Mostrar senha"><i class="ph ph-eye"></i></button>
+                            </div>
+                            <span class="field-error" data-error-for="forgotConfirm"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary auth-submit" id="forgotSubmit">Continuar</button>
+
+                    <p class="auth-switch"><button type="button" class="auth-link" data-goto="login"><i class="ph ph-arrow-left"></i> Voltar para o login</button></p>
+                </form>
+
+            </div>
+        </section>
+    </main>
+
+    <script src="login.js"></script>
+</body>
+</html>

@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nossos Cafés | Aroma & Grão</title>
+    <meta name="description" content="Explore nosso catálogo completo de cafés especiais. Torras clara, média e escura, com origem rastreável e specialty grade.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header header-transparent" id="header">
+        <div class="container header-container">
+            <a href="index.html" class="logo" aria-label="Aroma & Grão - Página inicial">
+                <span class="logo-mark">
+                    <svg class="logo-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <ellipse cx="12" cy="12" rx="7" ry="10.2" transform="rotate(33 12 12)" fill="currentColor"/>
+                        <path d="M9 4.4C12 8 12 16 15 19.6" stroke="#2E1C18" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <span class="logo-name">Aroma <span class="amp">&amp;</span> Grão</span>
+            </a>
+
+            <nav class="nav" id="nav">
+                <ul class="nav-list">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="#catalogo">Nossos Cafés</a></li>
+                    <li><a href="index.html#assinaturas">Assinaturas</a></li>
+                    <li><a href="sobre.html">Nossa História</a></li>
+                </ul>
+            </nav>
+
+            <div class="header-actions">
+                <div class="account-area" id="accountArea"></div>
+                <button class="cart-btn" id="cartBtn" aria-label="Abrir carrinho de compras">
+                    <i class="ph ph-shopping-cart"></i>
+                    <span class="cart-count" id="cartCount">0</span>
+                </button>
+                <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menu" aria-expanded="false">
+                    <i class="ph ph-list"></i>
+                </button>
+            </div>
+        </div>
+        <div class="scroll-progress" aria-hidden="true">
+            <span class="scroll-progress-bar" id="scrollProgress"></span>
+        </div>
+    </header>
+
+    <!-- Premium Video Hero -->
+    <section class="premium-hero">
+        <video class="hero-video-bg" autoplay muted loop playsinline>
+            <source src="videos/f_coffe_x_mp_.mp4" type="video/mp4">
+        </video>
+        <div class="hero-overlay"></div>
+        <div class="hero-grain" aria-hidden="true"></div>
+        <div class="hero-content premium-hero-content text-center">
+            <div class="cinematic-eyebrow" data-reveal>
+                <span class="eyebrow-line"></span>
+                <span>SPECIALTY COFFEE &middot; ORIGEM RASTREÁVEL</span>
+                <span class="eyebrow-line"></span>
+            </div>
+            <h1 class="cinematic-title" data-reveal data-reveal-delay="1">
+                Nossa Coleção de <br><em>Cafés Especiais</em>
+            </h1>
+            <p class="cinematic-subtitle" data-reveal data-reveal-delay="2">
+                Sete rótulos exclusivos, torrados sob encomenda.<br>Encontre o seu próximo ritual.
+            </p>
+            <div class="cinematic-actions" data-reveal data-reveal-delay="3">
+                <a href="#catalogo" class="btn-cinematic-solid">Explorar Catálogo</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Catalog Section -->
+    <section class="catalog-section" id="catalogo">
+        <div class="container">
+            <!-- Filter tabs -->
+            <div class="filter-tabs" role="tablist" aria-label="Filtrar por tipo de torra">
+                <button class="filter-tab active" data-filter="all" role="tab" aria-selected="true">Todos os Cafés</button>
+                <button class="filter-tab" data-filter="clara" role="tab" aria-selected="false">Torra Clara</button>
+                <button class="filter-tab" data-filter="media" role="tab" aria-selected="false">Torra Média</button>
+                <button class="filter-tab" data-filter="escura" role="tab" aria-selected="false">Torra Escura</button>
+            </div>
+
+            <!-- Products grid -->
+            <div class="catalog-grid">
+
+                <!-- Café Origens -->
+                <article class="product-card-lg" id="origens" data-roast="escura" data-reveal>
+                    <div class="card-img-zone">
+                        <span class="roast-badge roast-dark">Torra Escura</span>
+                        <img src="assets/product_1.png" alt="Café Origens">
+                    </div>
+                    <div class="card-body">
+                        <div class="card-meta">
+                            <div class="product-rating" aria-label="Avaliação 4.8 de 5">
+                                <span class="stars" style="--rating:4.8"></span>
+                                <span class="rating-value">4.8</span>
+                                <span class="rating-count">(126)</span>
+                            </div>
+                            <span class="sca-score"><i class="ph ph-seal-check"></i> 84 pts SCA</span>
+                        </div>
+                        <h3>Café Origens</h3>
+                        <p class="card-variety">Bourbon Amarelo &middot; Fazenda Santa Luzia</p>
+                        <p class="card-description">Uma expressão robusta do Sul de Minas. A torra escura accentua o corpo denso e as notas de chocolate amargo, com um final longo de nozes tostadas e um suave toque terroso. Ideal para quem aprecia um café marcante que suporta leite ou crema generosa.</p>
+
+                        <div class="card-detail-grid">
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-map-pin"></i> Origem</span>
+                                <span class="detail-val">Sul de Minas, MG</span>
+                            </div>
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-drop"></i> Processo</span>
+                                <span class="detail-val">Natural</span>
+                            </div>
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-mountains"></i> Altitude</span>
+                                <div class="altitude-bar">
+                                    <div class="altitude-track">
+                                        <div class="altitude-fill" style="width: 64%"></div>
+                                    </div>
+                                    <span class="altitude-label">1.200m</span>
+                                </div>
+                            </div>
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-coffee-bean"></i> Variedade</span>
+                                <span class="detail-val">Bourbon Amarelo</span>
+                            </div>
+                        </div>
+
+                        <div class="product-tags">
+                            <span class="tag">Chocolate Amargo</span>
+                            <span class="tag">Nozes Tostadas</span>
+                            <span class="tag">Tabaco Suave</span>
+                        </div>
+
+                        <div class="card-brew-row">
+                            <span class="card-brew-label">Métodos recomendados</span>
+                            <span class="brew-chip">Espresso</span>
+                            <span class="brew-chip">French Press</span>
+                            <span class="brew-chip">Moka Pot</span>
+                            <span class="brew-chip">Cold Brew</span>
+                        </div>
+
+                        <div class="card-footer">
+                            <span class="card-price">R$ 45,90</span>
+                            <button class="btn btn-outline add-to-cart"
+                                    data-id="origens"
+                                    data-name="Café Origens"
+                                    data-price="45.90"
+                                    data-img="assets/product_1.png">
+                                Adicionar <i class="ph ph-shopping-cart-simple"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Café Aurora -->
+                <article class="product-card-lg" id="aurora" data-roast="media" data-reveal data-reveal-delay="1">
+                    <div class="card-img-zone">
+                        <span class="roast-badge roast-medium">Torra Média</span>
+                        <img src="assets/product_2.png" alt="Café Aurora">
+                    </div>
+                    <div class="card-body">
+                        <div class="card-meta">
+                            <div class="product-rating" aria-label="Avaliação 4.9 de 5">
+                                <span class="stars" style="--rating:4.9"></span>
+                                <span class="rating-value">4.9</span>
+                                <span class="rating-count">(204)</span>
+                            </div>
+                            <span class="sca-score"><i class="ph ph-seal-check"></i> 87 pts SCA</span>
+                        </div>
+                        <h3>Café Aurora</h3>
+                        <p class="card-variety">Catuaí Vermelho &middot; Fazenda Três Irmãos</p>
+                        <p class="card-description">O equilíbrio perfeito do Cerrado Mineiro. A torra média preserva a doçura intensa do Catuaí Vermelho e revela um perfil encantador de caramelo, frutas secas e açúcar mascavo. Uma xícara elegante e versátil, que agrada tanto no espresso quanto no coado.</p>
+
+                        <div class="card-detail-grid">
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-map-pin"></i> Origem</span>
+                                <span class="detail-val">Cerrado Mineiro, MG</span>
+                            </div>
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-drop"></i> Processo</span>
+                                <span class="detail-val">Lavado</span>
+                            </div>
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-mountains"></i> Altitude</span>
+                                <div class="altitude-bar">
+                                    <div class="altitude-track">
+                                        <div class="altitude-fill" style="width: 57%"></div>
+                                    </div>
+                                    <span class="altitude-label">1.100m</span>
+                                </div>
+                            </div>
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-coffee-bean"></i> Variedade</span>
+                                <span class="detail-val">Catuaí Vermelho</span>
+                            </div>
+                        </div>
+
+                        <div class="product-tags">
+                            <span class="tag">Caramelo</span>
+                            <span class="tag">Frutas Secas</span>
+                            <span class="tag">Açúcar Mascavo</span>
+                        </div>
+
+                        <div class="card-brew-row">
+                            <span class="card-brew-label">Métodos recomendados</span>
+                            <span class="brew-chip">Pour Over</span>
+                            <span class="brew-chip">Aeropress</span>
+                            <span class="brew-chip">Espresso</span>
+                            <span class="brew-chip">Chemex</span>
+                        </div>
+
+                        <div class="card-footer">
+                            <span class="card-price">R$ 49,90</span>
+                            <button class="btn btn-outline add-to-cart"
+                                    data-id="aurora"
+                                    data-name="Café Aurora"
+                                    data-price="49.90"
+                                    data-img="assets/product_2.png">
+                                Adicionar <i class="ph ph-shopping-cart-simple"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Café Brisa -->
+                <article class="product-card-lg" id="brisa" data-roast="clara" data-reveal data-reveal-delay="2">
+                    <div class="card-img-zone">
+                        <span class="roast-badge roast-light">Torra Clara</span>
+                        <img src="assets/product_3.png" alt="Café Brisa">
+                    </div>
+                    <div class="card-body">
+                        <div class="card-meta">
+                            <div class="product-rating" aria-label="Avaliação 4.7 de 5">
+                                <span class="stars" style="--rating:4.7"></span>
+                                <span class="rating-value">4.7</span>
+                                <span class="rating-count">(98)</span>
+                            </div>
+                            <span class="sca-score"><i class="ph ph-seal-check"></i> 86 pts SCA</span>
+                        </div>
+                        <h3>Café Brisa</h3>
+                        <p class="card-variety">Yellow Bourbon &middot; Sítio do Cedro</p>
+                        <p class="card-description">A joia da Serra da Mantiqueira. Cultivado a 1.450m de altitude, o Brisa preserva toda a vivacidade de um processo honey em uma torra clara que exibe acidez brilhante, notas de frutas cítricas, mel de flor silvestre e um delicado floral de jasmim no final.</p>
+
+                        <div class="card-detail-grid">
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-map-pin"></i> Origem</span>
+                                <span class="detail-val">Mantiqueira, MG</span>
+                            </div>
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-drop"></i> Processo</span>
+                                <span class="detail-val">Honey</span>
+                            </div>
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-mountains"></i> Altitude</span>
+                                <div class="altitude-bar">
+                                    <div class="altitude-track">
+                                        <div class="altitude-fill" style="width: 82%"></div>
+                                    </div>
+                                    <span class="altitude-label">1.450m</span>
+                                </div>
+                            </div>
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-coffee-bean"></i> Variedade</span>
+                                <span class="detail-val">Yellow Bourbon</span>
+                            </div>
+                        </div>
+
+                        <div class="product-tags">
+                            <span class="tag">Frutas Cítricas</span>
+                            <span class="tag">Mel Silvestre</span>
+                            <span class="tag">Jasmim</span>
+                        </div>
+
+                        <div class="card-brew-row">
+                            <span class="card-brew-label">Métodos recomendados</span>
+                            <span class="brew-chip">Chemex</span>
+                            <span class="brew-chip">V60</span>
+                            <span class="brew-chip">Aeropress</span>
+                            <span class="brew-chip">Sifão</span>
+                        </div>
+
+                        <div class="card-footer">
+                            <span class="card-price">R$ 52,90</span>
+                            <button class="btn btn-outline add-to-cart"
+                                    data-id="brisa"
+                                    data-name="Café Brisa"
+                                    data-price="52.90"
+                                    data-img="assets/product_3.png">
+                                Adicionar <i class="ph ph-shopping-cart-simple"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Café Meia-Noite -->
+                <article class="product-card-lg" id="meianoite" data-roast="escura" data-reveal>
+                    <div class="card-img-zone">
+                        <span class="roast-badge roast-dark">Torra Escura</span>
+                        <img src="assets/bag-meianoite.png" alt="Café Meia-Noite">
+                    </div>
+                    <div class="card-body">
+                        <div class="card-meta">
+                            <div class="product-rating" aria-label="Avaliação 4.7 de 5">
+                                <span class="stars" style="--rating:4.7"></span>
+                                <span class="rating-value">4.7</span>
+                                <span class="rating-count">(73)</span>
+                            </div>
+                            <span class="sca-score"><i class="ph ph-seal-check"></i> 85 pts SCA</span>
+                        </div>
+                        <h3>Café Meia-Noite</h3>
+                        <p class="card-variety">Catuaí Vermelho &middot; Montanhas do Caparaó</p>
+                        <p class="card-description">Intensa e encorpada, nossa torra mais escura. Notas profundas de cacau 70%, avelã torrada e um final aveludado com toque de especiarias. O café ideal para as noites — e para quem ama um espresso de caráter forte e marcante.</p>
+
+                        <div class="card-detail-grid">
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-map-pin"></i> Origem</span>
+                                <span class="detail-val">Caparaó, ES</span>
+                            </div>
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-drop"></i> Processo</span>
+                                <span class="detail-val">Natural</span>
+                            </div>
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-mountains"></i> Altitude</span>
+                                <div class="altitude-bar">
+                                    <div class="altitude-track">
+                                        <div class="altitude-fill" style="width: 68%"></div>
+                                    </div>
+                                    <span class="altitude-label">1.250m</span>
+                                </div>
+                            </div>
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-coffee-bean"></i> Variedade</span>
+                                <span class="detail-val">Catuaí Vermelho</span>
+                            </div>
+                        </div>
+
+                        <div class="product-tags">
+                            <span class="tag">Cacau 70%</span>
+                            <span class="tag">Avelã Torrada</span>
+                            <span class="tag">Especiarias</span>
+                        </div>
+
+                        <div class="card-brew-row">
+                            <span class="card-brew-label">Métodos recomendados</span>
+                            <span class="brew-chip">Espresso</span>
+                            <span class="brew-chip">Moka Pot</span>
+                            <span class="brew-chip">French Press</span>
+                            <span class="brew-chip">Coado</span>
+                        </div>
+
+                        <div class="card-footer">
+                            <span class="card-price">R$ 47,90</span>
+                            <button class="btn btn-outline add-to-cart"
+                                    data-id="meianoite"
+                                    data-name="Café Meia-Noite"
+                                    data-price="47.90"
+                                    data-img="assets/bag-meianoite.png">
+                                Adicionar <i class="ph ph-shopping-cart-simple"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Café Sereno -->
+                <article class="product-card-lg" id="sereno" data-roast="clara" data-reveal data-reveal-delay="1">
+                    <div class="card-img-zone">
+                        <span class="roast-badge roast-light">Torra Clara</span>
+                        <img src="assets/bag-sereno.png" alt="Café Sereno">
+                    </div>
+                    <div class="card-body">
+                        <div class="card-meta">
+                            <div class="product-rating" aria-label="Avaliação 4.9 de 5">
+                                <span class="stars" style="--rating:4.9"></span>
+                                <span class="rating-value">4.9</span>
+                                <span class="rating-count">(61)</span>
+                            </div>
+                            <span class="sca-score"><i class="ph ph-seal-check"></i> 88 pts SCA</span>
+                        </div>
+                        <h3>Café Sereno</h3>
+                        <p class="card-variety">Acaiá &middot; Sítio Bela Vista</p>
+                        <p class="card-description">Delicado e aromático, um café de torra clara que encanta. Revela notas brilhantes de bergamota, maçã verde e um buquê floral de flores brancas. Uma xícara leve, complexa e refrescante, perfeita para métodos filtrados.</p>
+
+                        <div class="card-detail-grid">
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-map-pin"></i> Origem</span>
+                                <span class="detail-val">Chapada Diamantina, BA</span>
+                            </div>
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-drop"></i> Processo</span>
+                                <span class="detail-val">Natural Fermentado</span>
+                            </div>
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-mountains"></i> Altitude</span>
+                                <div class="altitude-bar">
+                                    <div class="altitude-track">
+                                        <div class="altitude-fill" style="width: 76%"></div>
+                                    </div>
+                                    <span class="altitude-label">1.350m</span>
+                                </div>
+                            </div>
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-coffee-bean"></i> Variedade</span>
+                                <span class="detail-val">Acaiá</span>
+                            </div>
+                        </div>
+
+                        <div class="product-tags">
+                            <span class="tag">Bergamota</span>
+                            <span class="tag">Maçã Verde</span>
+                            <span class="tag">Floral</span>
+                        </div>
+
+                        <div class="card-brew-row">
+                            <span class="card-brew-label">Métodos recomendados</span>
+                            <span class="brew-chip">V60</span>
+                            <span class="brew-chip">Chemex</span>
+                            <span class="brew-chip">Aeropress</span>
+                            <span class="brew-chip">Clever</span>
+                        </div>
+
+                        <div class="card-footer">
+                            <span class="card-price">R$ 58,90</span>
+                            <button class="btn btn-outline add-to-cart"
+                                    data-id="sereno"
+                                    data-name="Café Sereno"
+                                    data-price="58.90"
+                                    data-img="assets/bag-sereno.png">
+                                Adicionar <i class="ph ph-shopping-cart-simple"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Café Quietude (descafeinado) -->
+                <article class="product-card-lg" id="quietude" data-roast="media" data-reveal data-reveal-delay="2">
+                    <div class="card-img-zone">
+                        <span class="roast-badge roast-medium">Torra Média</span>
+                        <span class="special-badge decaf">Descafeinado</span>
+                        <img src="assets/bag-quietude.png" alt="Café Quietude - Descafeinado">
+                    </div>
+                    <div class="card-body">
+                        <div class="card-meta">
+                            <div class="product-rating" aria-label="Avaliação 4.6 de 5">
+                                <span class="stars" style="--rating:4.6"></span>
+                                <span class="rating-value">4.6</span>
+                                <span class="rating-count">(54)</span>
+                            </div>
+                            <span class="sca-score"><i class="ph ph-seal-check"></i> 83 pts SCA</span>
+                        </div>
+                        <h3>Café Quietude</h3>
+                        <p class="card-variety">Bourbon &middot; Descafeinado Swiss Water</p>
+                        <p class="card-description">Todo o sabor, sem a cafeína. Descafeinado pelo método Swiss Water — 100% livre de químicos — preserva as notas de chocolate ao leite, caramelo e amêndoas. Para apreciar uma boa xícara a qualquer hora do dia ou da noite.</p>
+
+                        <div class="card-detail-grid">
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-map-pin"></i> Origem</span>
+                                <span class="detail-val">Sul de Minas, MG</span>
+                            </div>
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-drop"></i> Processo</span>
+                                <span class="detail-val">Swiss Water</span>
+                            </div>
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-mountains"></i> Altitude</span>
+                                <div class="altitude-bar">
+                                    <div class="altitude-track">
+                                        <div class="altitude-fill" style="width: 62%"></div>
+                                    </div>
+                                    <span class="altitude-label">1.150m</span>
+                                </div>
+                            </div>
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-coffee-bean"></i> Variedade</span>
+                                <span class="detail-val">Bourbon</span>
+                            </div>
+                        </div>
+
+                        <div class="product-tags">
+                            <span class="tag">Chocolate ao Leite</span>
+                            <span class="tag">Caramelo</span>
+                            <span class="tag">99,9% sem cafeína</span>
+                        </div>
+
+                        <div class="card-brew-row">
+                            <span class="card-brew-label">Métodos recomendados</span>
+                            <span class="brew-chip">Espresso</span>
+                            <span class="brew-chip">Coado</span>
+                            <span class="brew-chip">Prensa Francesa</span>
+                            <span class="brew-chip">Aeropress</span>
+                        </div>
+
+                        <div class="card-footer">
+                            <span class="card-price">R$ 51,90</span>
+                            <button class="btn btn-outline add-to-cart"
+                                    data-id="quietude"
+                                    data-name="Café Quietude"
+                                    data-price="51.90"
+                                    data-img="assets/bag-quietude.png">
+                                Adicionar <i class="ph ph-shopping-cart-simple"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Café Reserva (microlote) -->
+                <article class="product-card-lg" id="reserva" data-roast="clara" data-reveal>
+                    <div class="card-img-zone">
+                        <span class="roast-badge roast-light">Torra Clara</span>
+                        <span class="special-badge limited">Edição Limitada</span>
+                        <img src="assets/bag-reserva.png" alt="Café Reserva - Microlote Geisha">
+                    </div>
+                    <div class="card-body">
+                        <div class="card-meta">
+                            <div class="product-rating" aria-label="Avaliação 5.0 de 5">
+                                <span class="stars" style="--rating:5"></span>
+                                <span class="rating-value">5.0</span>
+                                <span class="rating-count">(37)</span>
+                            </div>
+                            <span class="sca-score"><i class="ph ph-seal-check"></i> 91 pts SCA</span>
+                        </div>
+                        <h3>Café Reserva</h3>
+                        <p class="card-variety">Geisha &middot; Microlote Premiado</p>
+                        <p class="card-description">Nosso tesouro mais raro. Um microlote da prestigiada variedade Geisha, com apenas 80kg colhidos nesta safra. Aromas exuberantes de jasmim, lichia e mel de laranjeira compõem uma experiência sensorial inesquecível — para verdadeiros colecionadores.</p>
+
+                        <div class="card-detail-grid">
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-map-pin"></i> Origem</span>
+                                <span class="detail-val">Mantiqueira de Minas</span>
+                            </div>
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-drop"></i> Processo</span>
+                                <span class="detail-val">Honey Anaeróbico</span>
+                            </div>
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-mountains"></i> Altitude</span>
+                                <div class="altitude-bar">
+                                    <div class="altitude-track">
+                                        <div class="altitude-fill" style="width: 90%"></div>
+                                    </div>
+                                    <span class="altitude-label">1.550m</span>
+                                </div>
+                            </div>
+                            <div class="card-detail-item">
+                                <span class="detail-key"><i class="ph ph-coffee-bean"></i> Variedade</span>
+                                <span class="detail-val">Geisha</span>
+                            </div>
+                        </div>
+
+                        <div class="product-tags">
+                            <span class="tag">Jasmim</span>
+                            <span class="tag">Lichia</span>
+                            <span class="tag">Mel de Laranjeira</span>
+                        </div>
+
+                        <div class="card-brew-row">
+                            <span class="card-brew-label">Métodos recomendados</span>
+                            <span class="brew-chip">V60</span>
+                            <span class="brew-chip">Chemex</span>
+                            <span class="brew-chip">Sifão</span>
+                        </div>
+
+                        <div class="card-footer">
+                            <span class="card-price">R$ 94,90</span>
+                            <button class="btn btn-outline add-to-cart"
+                                    data-id="reserva"
+                                    data-name="Café Reserva"
+                                    data-price="94.90"
+                                    data-img="assets/bag-reserva.png">
+                                Adicionar <i class="ph ph-shopping-cart-simple"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+
+            <!-- Coming soon -->
+            <div class="coming-soon-section" data-reveal>
+                <div class="coming-soon-text">
+                    <span class="eyebrow">Em Breve</span>
+                    <h2>Novos Lotes a Caminho</h2>
+                    <p>Nosso time está viajando pela Bahia e Espírito Santo selecionando os próximos grãos. Cadastre-se para ser o primeiro a saber quando chegarem.</p>
+                    <form class="newsletter-form" id="newsletterForm">
+                        <input type="email" placeholder="Seu melhor e-mail" required aria-label="E-mail">
+                        <button type="submit" class="btn btn-primary">Quero ser avisado</button>
+                    </form>
+                </div>
+                <div class="coming-soon-imgs" aria-hidden="true">
+                    <img src="assets/product_1.png" alt="">
+                    <img src="assets/product_3.png" alt="">
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <div class="footer-strip">
+        <div class="container footer-strip-inner">
+            <span><i class="ph ph-truck"></i> Frete grátis acima de R$ 150</span>
+            <span><i class="ph ph-shield-check"></i> Compra 100% segura</span>
+            <span><i class="ph ph-coffee"></i> Torrado sob encomenda</span>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">
+                    <span class="logo-mark">
+                        <svg class="logo-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <ellipse cx="12" cy="12" rx="7" ry="10.2" transform="rotate(33 12 12)" fill="currentColor"/>
+                            <path d="M9 4.4C12 8 12 16 15 19.6" stroke="#2E1C18" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <span class="logo-name">Aroma <span class="amp">&amp;</span> Grão</span>
+                </a>
+                <p>Elevando a experiência do café artesanal na sua casa.</p>
+                <div class="social-links">
+                    <a href="#" aria-label="Instagram"><i class="ph ph-instagram-logo"></i></a>
+                    <a href="#" aria-label="Facebook"><i class="ph ph-facebook-logo"></i></a>
+                    <a href="#" aria-label="Twitter"><i class="ph ph-twitter-logo"></i></a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Navegação</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="index.html#assinaturas">Assinaturas</a></li>
+                    <li><a href="sobre.html">Nossa História</a></li>
+                    <li><a href="checkout.html">Finalizar Compra</a></li>
+                </ul>
+            </div>
+            <div class="footer-newsletter">
+                <h4>Novidades em primeira mão</h4>
+                <p>Novos lotes, dicas de preparo e ofertas exclusivas.</p>
+                <form class="newsletter-form" id="newsletterFormFooter">
+                    <input type="email" placeholder="Seu melhor e-mail" required aria-label="E-mail">
+                    <button type="submit" class="btn btn-primary">Assinar</button>
+                </form>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Aroma &amp; Grão. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Cart Drawer -->
+    <div class="cart-drawer" id="cartDrawer" aria-hidden="true">
+        <div class="cart-overlay" data-cart-close></div>
+        <aside class="cart-panel" role="dialog" aria-modal="true" aria-label="Carrinho de compras">
+            <div class="cart-head">
+                <h3><i class="ph ph-shopping-bag"></i> Seu Carrinho</h3>
+                <button class="cart-close" data-cart-close aria-label="Fechar carrinho">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+            <div class="cart-body" id="cartBody"></div>
+            <div class="cart-empty" id="cartEmpty">
+                <i class="ph ph-shopping-bag"></i>
+                <p>Seu carrinho está vazio</p>
+                <span>Adicione cafés especiais para começar.</span>
+            </div>
+            <div class="cart-foot" id="cartFoot">
+                <p class="cart-shipping-note" id="cartShippingNote"></p>
+                <div class="cart-subtotal">
+                    <span>Subtotal</span>
+                    <strong id="cartSubtotal">R$ 0,00</strong>
+                </div>
+                <a href="checkout.html" class="btn btn-primary cart-checkout">
+                    Ir para o Checkout <i class="ph ph-arrow-right"></i>
+                </a>
+            </div>
+        </aside>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="auth.js"></script>
+    <script src="cart.js"></script>
+    <script src="analytics.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>

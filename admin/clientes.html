@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clientes | Admin — Aroma & Grão</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../supabase-client.js"></script>
+    <script src="../auth.js"></script>
+    <script src="admin.js"></script>
+</head>
+<body>
+
+<div class="admin-layout">
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="admin-sidebar-head">
+            <div class="admin-sidebar-logo">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <ellipse cx="12" cy="12" rx="7" ry="10.2" transform="rotate(33 12 12)"/>
+                    <path d="M9 4.4C12 8 12 16 15 19.6" stroke="#141010" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+                </svg>
+                <span class="admin-sidebar-logo-name">Aroma &amp; Grão</span>
+            </div>
+            <span class="admin-sidebar-badge">Admin</span>
+        </div>
+        <nav class="admin-nav">
+            <span class="admin-nav-section">Painel</span>
+            <a href="index.html" class="admin-nav-link"><i class="ph ph-squares-four"></i> Visão Geral</a>
+            <a href="pedidos.html" class="admin-nav-link"><i class="ph ph-receipt"></i> Pedidos</a>
+            <a href="clientes.html" class="admin-nav-link"><i class="ph ph-users"></i> Clientes</a>
+            <a href="analytics.html" class="admin-nav-link"><i class="ph ph-chart-line-up"></i> Analytics</a>
+            <a href="financeiro.html" class="admin-nav-link"><i class="ph ph-currency-circle-dollar"></i> Financeiro</a>
+        </nav>
+        <div class="admin-sidebar-foot">
+            <a href="../index.html"><i class="ph ph-arrow-left"></i> Ver site</a>
+            <button data-admin-logout><i class="ph ph-sign-out"></i> Sair</button>
+        </div>
+    </aside>
+
+    <div class="admin-overlay" id="adminOverlay"></div>
+
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <button class="admin-menu-btn" id="adminMenuBtn" aria-label="Menu"><i class="ph ph-list"></i></button>
+            <div class="admin-topbar-title">
+                Clientes
+                <div class="admin-topbar-sub" id="clientCount">Carregando...</div>
+            </div>
+            <div class="admin-topbar-user">
+                <span id="adminTopbarName"></span>
+                <div class="admin-avatar" id="adminTopbarAvatar">--</div>
+            </div>
+        </header>
+
+        <main class="admin-content">
+
+            <!-- KPIs rápidos de clientes -->
+            <div class="kpi-grid" style="grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); margin-bottom:24px">
+                <div class="kpi-card">
+                    <div class="kpi-card-header">
+                        <span class="kpi-card-label">Total clientes</span>
+                        <div class="kpi-card-icon"><i class="ph ph-users"></i></div>
+                    </div>
+                    <div class="kpi-card-value" id="statTotal">—</div>
+                    <div class="kpi-card-sub">contas cadastradas</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-card-header">
+                        <span class="kpi-card-label">Com pedidos</span>
+                        <div class="kpi-card-icon"><i class="ph ph-shopping-bag"></i></div>
+                    </div>
+                    <div class="kpi-card-value" id="statWithOrders">—</div>
+                    <div class="kpi-card-sub">clientes ativos</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-card-header">
+                        <span class="kpi-card-label">Maior comprador</span>
+                        <div class="kpi-card-icon"><i class="ph ph-crown-simple"></i></div>
+                    </div>
+                    <div class="kpi-card-value" style="font-size:1.1rem" id="statTopBuyer">—</div>
+                    <div class="kpi-card-sub" id="statTopBuyerValue">—</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-card-header">
+                        <span class="kpi-card-label">Novos este mês</span>
+                        <div class="kpi-card-icon"><i class="ph ph-user-plus"></i></div>
+                    </div>
+                    <div class="kpi-card-value" id="statNewMonth">—</div>
+                    <div class="kpi-card-sub">cadastros no mês atual</div>
+                </div>
+            </div>
+
+            <!-- Tabela de clientes -->
+            <div class="admin-table-card">
+                <div class="admin-table-head">
+                    <span class="admin-table-head-title">Lista de clientes</span>
+                    <div class="table-controls">
+                        <div class="admin-search">
+                            <i class="ph ph-magnifying-glass"></i>
+                            <input type="text" id="searchInput" placeholder="Buscar por nome…">
+                        </div>
+                        <select class="admin-select" id="sortSelect">
+                            <option value="recent">Mais recentes</option>
+                            <option value="spent">Maior gasto</option>
+                            <option value="orders">Mais pedidos</option>
+                            <option value="name">Nome A→Z</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Membro desde</th>
+                                <th>Pedidos</th>
+                                <th>Total gasto</th>
+                                <th>Ticket médio</th>
+                                <th>Último pedido</th>
+                                <th>Favoritos</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientsBody">
+                            <tr><td colspan="7" class="admin-table-empty">
+                                <div class="admin-loading"><span class="spinner"></span> Carregando clientes...</div>
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="admin-pagination" id="pagination" style="display:none">
+                    <span id="paginationInfo"></span>
+                    <div class="admin-pagination-btns" id="paginationBtns"></div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- Modal de histórico do cliente -->
+<div class="admin-modal-overlay" id="clientModal">
+    <div class="admin-modal">
+        <div class="admin-modal-head">
+            <h3 id="modalClientName">Histórico do Cliente</h3>
+            <button class="admin-modal-close" id="modalClose"><i class="ph ph-x"></i></button>
+        </div>
+        <div class="admin-modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('admin:ready', async () => {
+    const { brl, date } = adminFmt;
+    const { esc } = adminUtil;
+
+    const [orders, profiles, favorites] = await Promise.all([
+        AdminData.fetchAllOrders(),
+        AdminData.fetchAllProfiles(),
+        window.supabaseClient
+            ? window.supabaseClient.from('favorites').select('user_id').then(r => r.data || [])
+            : Promise.resolve([])
+    ]);
+
+    /* ----- Construir mapa de dados por cliente ----- */
+    const favCountMap = {};
+    favorites.forEach(f => {
+        favCountMap[f.user_id] = (favCountMap[f.user_id] || 0) + 1;
+    });
+
+    const clientOrders = {};
+    orders.forEach(o => {
+        if (!clientOrders[o._userId]) clientOrders[o._userId] = [];
+        clientOrders[o._userId].push(o);
+    });
+
+    const now      = new Date();
+    const thisMonth = now.toISOString().slice(0, 7);
+    const nonAdmin  = profiles.filter(p => p.role !== 'admin');
+
+    const clients = nonAdmin.map(p => {
+        const ords = clientOrders[p.id] || [];
+        const totalSpent  = ords.reduce((s, o) => s + Number(o.total || 0), 0);
+        const avgTicket   = ords.length ? totalSpent / ords.length : 0;
+        const lastOrder   = ords[0] ? (ords[0].date || ords[0]._createdAt) : null;
+        return { ...p, _orders: ords, _totalSpent: totalSpent, _avgTicket: avgTicket, _lastOrder: lastOrder, _favs: favCountMap[p.id] || 0 };
+    });
+
+    /* ----- KPIs ----- */
+    const withOrders = clients.filter(c => c._orders.length > 0);
+    const topBuyer   = clients.slice().sort((a, b) => b._totalSpent - a._totalSpent)[0];
+    const newMonth   = clients.filter(c => (c.created_at || '').slice(0, 7) === thisMonth).length;
+
+    document.getElementById('statTotal').textContent      = clients.length;
+    document.getElementById('statWithOrders').textContent = withOrders.length;
+    document.getElementById('statNewMonth').textContent   = newMonth;
+    document.getElementById('clientCount').textContent    = clients.length + ' cliente' + (clients.length !== 1 ? 's' : '') + ' cadastrado' + (clients.length !== 1 ? 's' : '');
+
+    if (topBuyer) {
+        document.getElementById('statTopBuyer').textContent     = (topBuyer.name || '—').split(' ')[0];
+        document.getElementById('statTopBuyerValue').textContent = brl(topBuyer._totalSpent) + ' gastos';
+    }
+
+    /* ----- Filtros e ordenação ----- */
+    let filtered = [...clients];
+    let page     = 1;
+    const perPage = 20;
+
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect  = document.getElementById('sortSelect');
+
+    function applyFilters() {
+        const q = (searchInput.value || '').toLowerCase().trim();
+        filtered = clients.filter(c => !q || (c.name || '').toLowerCase().includes(q));
+        const sort = sortSelect.value;
+        if (sort === 'spent')  filtered.sort((a, b) => b._totalSpent - a._totalSpent);
+        if (sort === 'orders') filtered.sort((a, b) => b._orders.length - a._orders.length);
+        if (sort === 'name')   filtered.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'pt-BR'));
+        if (sort === 'recent') filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        page = 1;
+        render();
+    }
+
+    searchInput.addEventListener('input', applyFilters);
+    sortSelect.addEventListener('change', applyFilters);
+
+    /* ----- Render ----- */
+    function render() {
+        const start = (page - 1) * perPage;
+        const slice = filtered.slice(start, start + perPage);
+        const tbody = document.getElementById('clientsBody');
+
+        if (!slice.length) {
+            tbody.innerHTML = '<tr><td colspan="7" class="admin-table-empty"><i class="ph ph-users"></i>Nenhum cliente encontrado</td></tr>';
+            document.getElementById('pagination').style.display = 'none';
+            return;
+        }
+
+        tbody.innerHTML = slice.map((c, i) => {
+            const initials = (c.name || 'U').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+            const rank = start + i + 1;
+            return `<tr style="cursor:pointer" data-client-id="${esc(c.id)}">
+                <td>
+                    <div style="display:flex;align-items:center;gap:10px">
+                        <div style="width:32px;height:32px;border-radius:50%;background:rgba(217,168,108,0.12);border:1px solid rgba(217,168,108,0.25);display:flex;align-items:center;justify-content:center;font-size:0.68rem;font-weight:700;color:var(--c-gold);flex-shrink:0">${esc(initials)}</div>
+                        <div>
+                            <div style="color:var(--t-bright);font-weight:500">${esc(c.name || 'Sem nome')}</div>
+                            <div style="font-size:0.72rem;color:var(--t-faint)">#${rank}</div>
+                        </div>
+                    </div>
+                </td>
+                <td style="white-space:nowrap;color:var(--t-muted)">${date(c.created_at)}</td>
+                <td><strong style="color:var(--t-bright)">${c._orders.length}</strong></td>
+                <td style="color:var(--c-gold);font-weight:600">${brl(c._totalSpent)}</td>
+                <td style="color:var(--t-muted)">${c._orders.length ? brl(c._avgTicket) : '—'}</td>
+                <td style="white-space:nowrap;color:var(--t-muted)">${c._lastOrder ? date(c._lastOrder) : '—'}</td>
+                <td>${c._favs ? `<span style="color:var(--c-gold)"><i class="ph-fill ph-heart" style="font-size:0.8rem"></i> ${c._favs}</span>` : '<span style="color:var(--t-faint)">—</span>'}</td>
+            </tr>`;
+        }).join('');
+
+        /* Paginação */
+        const total = filtered.length;
+        const pages = Math.ceil(total / perPage);
+        const pag   = document.getElementById('pagination');
+        pag.style.display = total > 0 ? 'flex' : 'none';
+        document.getElementById('paginationInfo').textContent = `${start + 1}–${Math.min(start + perPage, total)} de ${total}`;
+        const btns = document.getElementById('paginationBtns');
+        let btnHtml = `<button ${page===1?'disabled':''} data-page="${page-1}">‹</button>`;
+        for (let p = 1; p <= Math.min(pages, 7); p++) btnHtml += `<button class="${p===page?'active':''}" data-page="${p}">${p}</button>`;
+        if (pages > 7) btnHtml += `<button disabled>…</button><button data-page="${pages}">${pages}</button>`;
+        btnHtml += `<button ${page===pages?'disabled':''} data-page="${page+1}">›</button>`;
+        btns.innerHTML = btnHtml;
+    }
+
+    /* Paginação */
+    document.getElementById('paginationBtns').addEventListener('click', e => {
+        const btn = e.target.closest('[data-page]');
+        if (!btn || btn.disabled) return;
+        page = Number(btn.dataset.page);
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    /* Clique na linha — abre modal */
+    document.getElementById('clientsBody').addEventListener('click', e => {
+        const row = e.target.closest('[data-client-id]');
+        if (!row) return;
+        const client = clients.find(c => c.id === row.dataset.clientId);
+        if (client) openModal(client);
+    });
+
+    /* Modal */
+    const modal      = document.getElementById('clientModal');
+    const modalBody  = document.getElementById('modalBody');
+    const modalTitle = document.getElementById('modalClientName');
+    const modalClose = document.getElementById('modalClose');
+
+    function openModal(c) {
+        modalTitle.textContent = c.name || 'Cliente';
+        const ords = c._orders.slice(0, 10);
+        const ordsHtml = ords.length
+            ? ords.map(o => `
+                <div class="admin-modal-item" style="flex-direction:column;align-items:flex-start;gap:4px;padding:10px 0">
+                    <div style="display:flex;justify-content:space-between;width:100%">
+                        <strong style="color:var(--t-bright);font-size:0.82rem">${esc(o.id || o._id)}</strong>
+                        <span style="color:var(--c-gold);font-weight:600">${brl(o.total)}</span>
+                    </div>
+                    <div style="display:flex;gap:12px;font-size:0.75rem;color:var(--t-muted)">
+                        <span>${date(o.date || o._createdAt)}</span>
+                        <span>${esc(o.status || 'Confirmado')}</span>
+                    </div>
+                    ${(o.items||[]).length ? `<div style="font-size:0.75rem;color:var(--t-faint)">${(o.items||[]).map(it=>it.qty+'× '+it.name).join(', ')}</div>` : ''}
+                </div>`).join('')
+            : '<div style="color:var(--t-faint);font-size:0.83rem;padding:12px 0">Nenhum pedido realizado</div>';
+
+        modalBody.innerHTML = `
+            <div class="admin-modal-row"><span>Membro desde</span><span>${date(c.created_at)}</span></div>
+            <div class="admin-modal-row"><span>Total de pedidos</span><span>${c._orders.length}</span></div>
+            <div class="admin-modal-row"><span>Total gasto</span><span style="color:var(--c-gold);font-weight:700">${brl(c._totalSpent)}</span></div>
+            <div class="admin-modal-row"><span>Ticket médio</span><span>${brl(c._avgTicket)}</span></div>
+            <div class="admin-modal-row"><span>Favoritos salvos</span><span>${c._favs}</span></div>
+            <div class="admin-modal-items" style="margin-top:20px">
+                <div class="admin-modal-items-title">Últimos pedidos</div>
+                ${ordsHtml}
+            </div>
+        `;
+        modal.classList.add('open');
+    }
+
+    modalClose.addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+
+    applyFilters();
+});
+</script>
+</body>
+</html>

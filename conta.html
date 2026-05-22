@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha Conta | Aroma & Grão</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        /* Proteção de rota — exige sessão ativa (verificação assíncrona). */
+        if (typeof Auth !== 'undefined') Auth.protectPage('conta.html');
+        else location.replace('login.html?redirect=conta.html');
+    </script>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header" id="header">
+        <div class="container header-container">
+            <a href="index.html" class="logo" aria-label="Aroma & Grão - Página inicial">
+                <span class="logo-mark">
+                    <svg class="logo-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <ellipse cx="12" cy="12" rx="7" ry="10.2" transform="rotate(33 12 12)" fill="currentColor"/>
+                        <path d="M9 4.4C12 8 12 16 15 19.6" stroke="#2E1C18" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <span class="logo-name">Aroma <span class="amp">&amp;</span> Grão</span>
+            </a>
+
+            <nav class="nav" id="nav">
+                <ul class="nav-list">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="cafes.html#catalogo">Nossos Cafés</a></li>
+                    <li><a href="index.html#assinaturas">Assinaturas</a></li>
+                    <li><a href="sobre.html">Nossa História</a></li>
+                </ul>
+            </nav>
+
+            <div class="header-actions">
+                <div class="account-area" id="accountArea"></div>
+                <button class="cart-btn" id="cartBtn" aria-label="Abrir carrinho de compras">
+                    <i class="ph ph-shopping-cart"></i>
+                    <span class="cart-count" id="cartCount">0</span>
+                </button>
+                <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menu" aria-expanded="false">
+                    <i class="ph ph-list"></i>
+                </button>
+            </div>
+        </div>
+        <div class="scroll-progress" aria-hidden="true">
+            <span class="scroll-progress-bar" id="scrollProgress"></span>
+        </div>
+    </header>
+
+    <!-- Account Dashboard -->
+    <main class="account-main">
+        <div class="container">
+            <div class="account-layout">
+
+                <!-- Sidebar -->
+                <aside class="account-sidebar">
+                    <div class="account-profile-mini">
+                        <div class="account-avatar-lg" id="profileAvatar">--</div>
+                        <strong id="profileName">Carregando...</strong>
+                        <span id="profileEmail"></span>
+                    </div>
+                    <nav class="account-nav" id="accountNav">
+                        <button class="account-nav-btn active" data-tab="overview">
+                            <i class="ph ph-squares-four"></i> Visão Geral
+                        </button>
+                        <button class="account-nav-btn" data-tab="favoritos">
+                            <i class="ph ph-heart"></i> Meus Favoritos
+                            <span class="nav-count" id="navFavCount">0</span>
+                        </button>
+                        <button class="account-nav-btn" data-tab="pedidos">
+                            <i class="ph ph-receipt"></i> Meus Pedidos
+                            <span class="nav-count" id="navOrderCount">0</span>
+                        </button>
+                    </nav>
+                    <a href="admin/index.html" class="account-admin-btn" id="adminAccessBtn" hidden>
+                        <i class="ph ph-shield-star"></i> Painel Admin
+                    </a>
+                    <button class="account-logout-btn" id="logoutBtn">
+                        <i class="ph ph-sign-out"></i> Sair da conta
+                    </button>
+                </aside>
+
+                <!-- Content -->
+                <div class="account-content">
+
+                    <!-- Overview -->
+                    <div class="account-tab" data-tab="overview">
+                        <div class="account-welcome">
+                            <span class="eyebrow">Sua Conta</span>
+                            <h1>Olá, <span id="welcomeName">visitante</span> 👋</h1>
+                            <p>Bem-vindo de volta ao seu espaço no clube Aroma &amp; Grão.</p>
+                        </div>
+
+                        <div class="account-stats">
+                            <div class="account-stat">
+                                <div class="account-stat-icon"><i class="ph ph-heart"></i></div>
+                                <div>
+                                    <strong id="statFavorites">0</strong>
+                                    <span>Cafés favoritos</span>
+                                </div>
+                            </div>
+                            <div class="account-stat">
+                                <div class="account-stat-icon"><i class="ph ph-package"></i></div>
+                                <div>
+                                    <strong id="statOrders">0</strong>
+                                    <span>Pedidos realizados</span>
+                                </div>
+                            </div>
+                            <div class="account-stat">
+                                <div class="account-stat-icon"><i class="ph ph-calendar-check"></i></div>
+                                <div>
+                                    <strong id="statSince">—</strong>
+                                    <span>Membro desde</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="account-quick">
+                            <a href="cafes.html" class="account-quick-card">
+                                <i class="ph ph-coffee"></i>
+                                <strong>Explorar Cafés</strong>
+                                <span>Descubra novas torras especiais</span>
+                            </a>
+                            <a href="index.html#assinaturas" class="account-quick-card">
+                                <i class="ph ph-crown-simple"></i>
+                                <strong>Clube de Assinatura</strong>
+                                <span>Café fresco todo mês na sua porta</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Favorites -->
+                    <div class="account-tab" data-tab="favoritos" hidden>
+                        <div class="account-tab-head">
+                            <h2>Meus Cafés Favoritos</h2>
+                            <p>Os cafés que você salvou para não esquecer.</p>
+                        </div>
+                        <div class="favorites-grid" id="favoritesGrid"></div>
+                        <div class="account-empty" id="favoritesEmpty" hidden>
+                            <i class="ph ph-heart-break"></i>
+                            <h3>Nenhum favorito ainda</h3>
+                            <p>Toque no coração dos cafés que você ama para salvá-los aqui.</p>
+                            <a href="cafes.html" class="btn btn-primary">Explorar Cafés</a>
+                        </div>
+                    </div>
+
+                    <!-- Orders -->
+                    <div class="account-tab" data-tab="pedidos" hidden>
+                        <div class="account-tab-head">
+                            <h2>Histórico de Pedidos</h2>
+                            <p>Acompanhe todas as suas compras e assinaturas.</p>
+                        </div>
+                        <div class="orders-list" id="ordersList"></div>
+                        <div class="account-empty" id="ordersEmpty" hidden>
+                            <i class="ph ph-receipt"></i>
+                            <h3>Nenhum pedido ainda</h3>
+                            <p>Quando você fizer o seu primeiro pedido, ele aparecerá aqui.</p>
+                            <a href="cafes.html" class="btn btn-primary">Fazer meu primeiro pedido</a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">
+                    <span class="logo-mark">
+                        <svg class="logo-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <ellipse cx="12" cy="12" rx="7" ry="10.2" transform="rotate(33 12 12)" fill="currentColor"/>
+                            <path d="M9 4.4C12 8 12 16 15 19.6" stroke="#2E1C18" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <span class="logo-name">Aroma <span class="amp">&amp;</span> Grão</span>
+                </a>
+                <p>Elevando a experiência do café artesanal na sua casa.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Navegação</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="cafes.html#catalogo">Nossos Cafés</a></li>
+                    <li><a href="index.html#assinaturas">Assinaturas</a></li>
+                    <li><a href="sobre.html">Nossa História</a></li>
+                </ul>
+            </div>
+            <div class="footer-newsletter">
+                <h4>Fique por dentro</h4>
+                <p>Novos lotes e dicas de preparo toda semana.</p>
+                <form class="newsletter-form" id="newsletterForm">
+                    <input type="email" placeholder="Seu melhor e-mail" required aria-label="E-mail">
+                    <button type="submit" class="btn btn-primary">Assinar</button>
+                </form>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Aroma &amp; Grão. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Cart Drawer -->
+    <div class="cart-drawer" id="cartDrawer" aria-hidden="true">
+        <div class="cart-overlay" data-cart-close></div>
+        <aside class="cart-panel" role="dialog" aria-modal="true" aria-label="Carrinho de compras">
+            <div class="cart-head">
+                <h3><i class="ph ph-shopping-bag"></i> Seu Carrinho</h3>
+                <button class="cart-close" data-cart-close aria-label="Fechar carrinho">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+            <div class="cart-body" id="cartBody"></div>
+            <div class="cart-empty" id="cartEmpty">
+                <i class="ph ph-shopping-bag"></i>
+                <p>Seu carrinho está vazio</p>
+                <span>Adicione cafés especiais para começar.</span>
+            </div>
+            <div class="cart-foot" id="cartFoot">
+                <p class="cart-shipping-note" id="cartShippingNote"></p>
+                <div class="cart-subtotal">
+                    <span>Subtotal</span>
+                    <strong id="cartSubtotal">R$ 0,00</strong>
+                </div>
+                <a href="checkout.html" class="btn btn-primary cart-checkout">
+                    Ir para o Checkout <i class="ph ph-arrow-right"></i>
+                </a>
+            </div>
+        </aside>
+    </div>
+
+    <script src="cart.js"></script>
+    <script src="analytics.js"></script>
+    <script src="main.js"></script>
+    <script src="conta.js"></script>
+</body>
+</html>

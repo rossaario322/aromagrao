@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visão Geral | Admin — Aroma & Grão</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../supabase-client.js"></script>
+    <script src="../auth.js"></script>
+    <script src="admin.js"></script>
+</head>
+<body>
+
+<div class="admin-layout">
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="admin-sidebar-head">
+            <div class="admin-sidebar-logo">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <ellipse cx="12" cy="12" rx="7" ry="10.2" transform="rotate(33 12 12)"/>
+                    <path d="M9 4.4C12 8 12 16 15 19.6" stroke="#141010" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+                </svg>
+                <span class="admin-sidebar-logo-name">Aroma &amp; Grão</span>
+            </div>
+            <span class="admin-sidebar-badge">Admin</span>
+        </div>
+
+        <nav class="admin-nav">
+            <span class="admin-nav-section">Painel</span>
+            <a href="index.html" class="admin-nav-link">
+                <i class="ph ph-squares-four"></i> Visão Geral
+            </a>
+            <a href="pedidos.html" class="admin-nav-link">
+                <i class="ph ph-receipt"></i> Pedidos
+            </a>
+            <a href="clientes.html" class="admin-nav-link">
+                <i class="ph ph-users"></i> Clientes
+            </a>
+            <a href="analytics.html" class="admin-nav-link">
+                <i class="ph ph-chart-line-up"></i> Analytics
+            </a>
+            <a href="financeiro.html" class="admin-nav-link">
+                <i class="ph ph-currency-circle-dollar"></i> Financeiro
+            </a>
+        </nav>
+
+        <div class="admin-sidebar-foot">
+            <a href="../index.html"><i class="ph ph-arrow-left"></i> Ver site</a>
+            <button data-admin-logout><i class="ph ph-sign-out"></i> Sair</button>
+        </div>
+    </aside>
+
+    <div class="admin-overlay" id="adminOverlay"></div>
+
+    <!-- Área principal -->
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <button class="admin-menu-btn" id="adminMenuBtn" aria-label="Menu">
+                <i class="ph ph-list"></i>
+            </button>
+            <div class="admin-topbar-title">
+                Visão Geral
+                <div class="admin-topbar-sub" id="topbarPeriod">Carregando...</div>
+            </div>
+            <div class="admin-topbar-user">
+                <span id="adminTopbarName"></span>
+                <div class="admin-avatar" id="adminTopbarAvatar">--</div>
+            </div>
+        </header>
+
+        <main class="admin-content">
+
+            <!-- KPI Cards -->
+            <div class="kpi-grid" id="kpiGrid">
+                <div class="kpi-card">
+                    <div class="kpi-card-header">
+                        <span class="kpi-card-label">Receita do mês</span>
+                        <div class="kpi-card-icon"><i class="ph ph-trend-up"></i></div>
+                    </div>
+                    <div class="kpi-card-value" id="kpiRevenue"><span class="spinner"></span></div>
+                    <div class="kpi-card-sub" id="kpiRevenueSub">—</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-card-header">
+                        <span class="kpi-card-label">Pedidos do mês</span>
+                        <div class="kpi-card-icon"><i class="ph ph-package"></i></div>
+                    </div>
+                    <div class="kpi-card-value" id="kpiOrders"><span class="spinner"></span></div>
+                    <div class="kpi-card-sub" id="kpiOrdersSub">—</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-card-header">
+                        <span class="kpi-card-label">Ticket médio</span>
+                        <div class="kpi-card-icon"><i class="ph ph-ticket"></i></div>
+                    </div>
+                    <div class="kpi-card-value" id="kpiAvgTicket"><span class="spinner"></span></div>
+                    <div class="kpi-card-sub">Valor médio por pedido</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-card-header">
+                        <span class="kpi-card-label">Total de clientes</span>
+                        <div class="kpi-card-icon"><i class="ph ph-users"></i></div>
+                    </div>
+                    <div class="kpi-card-value" id="kpiCustomers"><span class="spinner"></span></div>
+                    <div class="kpi-card-sub" id="kpiCustomersSub">—</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-card-header">
+                        <span class="kpi-card-label">Receita total</span>
+                        <div class="kpi-card-icon"><i class="ph ph-coins"></i></div>
+                    </div>
+                    <div class="kpi-card-value" id="kpiRevenueAll"><span class="spinner"></span></div>
+                    <div class="kpi-card-sub">Todos os tempos</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-card-header">
+                        <span class="kpi-card-label">Total de pedidos</span>
+                        <div class="kpi-card-icon"><i class="ph ph-shopping-bag"></i></div>
+                    </div>
+                    <div class="kpi-card-value" id="kpiOrdersAll"><span class="spinner"></span></div>
+                    <div class="kpi-card-sub">Todos os tempos</div>
+                </div>
+            </div>
+
+            <!-- Gráficos -->
+            <p class="section-title">Desempenho</p>
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-card-title">Receita por dia — últimos 30 dias</div>
+                    <div class="chart-wrap">
+                        <canvas id="chartRevenue" height="220"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-title">Pedidos por status</div>
+                    <div class="chart-wrap">
+                        <canvas id="chartStatus" height="220"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-card" style="margin-bottom:24px">
+                <div class="chart-card-title">Produtos mais vendidos (por quantidade)</div>
+                <div class="chart-wrap">
+                    <canvas id="chartProducts" height="160"></canvas>
+                </div>
+            </div>
+
+            <!-- Pedidos recentes -->
+            <p class="section-title">Pedidos Recentes</p>
+            <div class="admin-table-card">
+                <div class="admin-table-head">
+                    <span class="admin-table-head-title">Últimos 10 pedidos</span>
+                    <a href="pedidos.html" class="btn-admin btn-admin-ghost btn-admin-sm">
+                        Ver todos <i class="ph ph-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Pedido</th>
+                                <th>Data</th>
+                                <th>Cliente</th>
+                                <th>Itens</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentOrdersBody">
+                            <tr><td colspan="6" class="admin-table-empty">
+                                <div class="admin-loading"><span class="spinner"></span> Carregando...</div>
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script>
+document.addEventListener('admin:ready', async () => {
+    const { brl, date, dateShort } = adminFmt;
+    const { esc, statusBadge }     = adminUtil;
+
+    /* ---------- Busca dados em paralelo ---------- */
+    const [orders, profiles] = await Promise.all([
+        AdminData.fetchAllOrders(),
+        AdminData.fetchAllProfiles()
+    ]);
+
+    /* ---------- Período ---------- */
+    const now = new Date();
+    const thisMonth  = now.toISOString().slice(0, 7);
+    const monthLabel = now.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    document.getElementById('topbarPeriod').textContent =
+        'Mês atual: ' + monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1);
+
+    /* ---------- Filtro do mês ---------- */
+    const monthOrders = orders.filter(o => {
+        const d = o.date || o._createdAt || '';
+        return d.slice(0, 7) === thisMonth;
+    });
+
+    /* ---------- KPIs ---------- */
+    const totalRevMonth  = monthOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+    const totalRevAll    = orders.reduce((s, o) => s + Number(o.total || 0), 0);
+    const avgTicket      = monthOrders.length ? totalRevMonth / monthOrders.length : 0;
+    const nonAdminProf   = profiles.filter(p => p.role !== 'admin');
+    const newThisMonth   = nonAdminProf.filter(p => (p.created_at || '').slice(0, 7) === thisMonth).length;
+
+    document.getElementById('kpiRevenue').textContent    = brl(totalRevMonth);
+    document.getElementById('kpiRevenueSub').textContent = monthOrders.length + ' pedidos no mês';
+    document.getElementById('kpiOrders').textContent     = monthOrders.length;
+    document.getElementById('kpiOrdersSub').textContent  = (orders.length - monthOrders.length) + ' nos meses anteriores';
+    document.getElementById('kpiAvgTicket').textContent  = brl(avgTicket);
+    document.getElementById('kpiCustomers').textContent  = nonAdminProf.length;
+    document.getElementById('kpiCustomersSub').textContent = '+' + newThisMonth + ' novos este mês';
+    document.getElementById('kpiRevenueAll').textContent = brl(totalRevAll);
+    document.getElementById('kpiOrdersAll').textContent  = orders.length;
+
+    /* ---------- Gráfico: receita por dia ---------- */
+    const days = 30;
+    const dayLabels = [], dayRevenue = [], dayKeys = [];
+    for (let i = days - 1; i >= 0; i--) {
+        const d = new Date(now);
+        d.setDate(d.getDate() - i);
+        const key = d.toISOString().slice(0, 10);
+        dayKeys.push(key);
+        dayLabels.push(dateShort(d));
+        dayRevenue.push(0);
+    }
+    orders.forEach(o => {
+        const day = (o.date || o._createdAt || '').slice(0, 10);
+        const idx = dayKeys.indexOf(day);
+        if (idx >= 0) dayRevenue[idx] += Number(o.total || 0);
+    });
+
+    new Chart(document.getElementById('chartRevenue'), {
+        type: 'line',
+        data: {
+            labels: dayLabels,
+            datasets: [{
+                label: 'Receita (R$)',
+                data: dayRevenue,
+                fill: true,
+                borderColor: '#D9A86C',
+                backgroundColor: 'rgba(217,168,108,0.08)',
+                tension: 0.4,
+                pointRadius: 3,
+                pointBackgroundColor: '#D9A86C',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { color: 'rgba(244,236,224,0.45)', maxTicksLimit: 8, font: { size: 10 } }, grid: { color: 'rgba(244,236,224,0.05)' } },
+                y: { ticks: { color: 'rgba(244,236,224,0.45)', font: { size: 10 }, callback: v => 'R ' + v.toLocaleString('pt-BR') }, grid: { color: 'rgba(244,236,224,0.05)' }, beginAtZero: true }
+            }
+        }
+    });
+
+    /* ---------- Gráfico: pedidos por status ---------- */
+    const statusCount = {};
+    orders.forEach(o => {
+        const s = o.status || 'Confirmado';
+        statusCount[s] = (statusCount[s] || 0) + 1;
+    });
+    const statusColors = {
+        'Confirmado': '#4ade80', 'Em preparo': '#fbbf24', 'Enviado': '#60a5fa',
+        'Entregue': '#a78bfa', 'Cancelado': '#f87171', 'Assinatura': '#D9A86C'
+    };
+    new Chart(document.getElementById('chartStatus'), {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(statusCount),
+            datasets: [{
+                data: Object.values(statusCount),
+                backgroundColor: Object.keys(statusCount).map(s => statusColors[s] || '#9ca3af'),
+                borderWidth: 0,
+                hoverOffset: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: '68%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { color: 'rgba(244,236,224,0.55)', font: { size: 10 }, padding: 12, boxWidth: 10 }
+                }
+            }
+        }
+    });
+
+    /* ---------- Gráfico: produtos mais vendidos ---------- */
+    const productQty = {};
+    orders.forEach(o => {
+        (o.items || []).forEach(it => {
+            const name = it.name || 'Desconhecido';
+            productQty[name] = (productQty[name] || 0) + Number(it.qty || 1);
+        });
+    });
+    const top = Object.entries(productQty).sort((a, b) => b[1] - a[1]).slice(0, 7);
+    new Chart(document.getElementById('chartProducts'), {
+        type: 'bar',
+        data: {
+            labels: top.map(t => t[0]),
+            datasets: [{
+                label: 'Unidades vendidas',
+                data: top.map(t => t[1]),
+                backgroundColor: 'rgba(217,168,108,0.35)',
+                borderColor: '#D9A86C',
+                borderWidth: 1,
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            indexAxis: 'y',
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { color: 'rgba(244,236,224,0.45)', font: { size: 10 } }, grid: { color: 'rgba(244,236,224,0.05)' }, beginAtZero: true },
+                y: { ticks: { color: 'rgba(244,236,224,0.6)', font: { size: 11 } }, grid: { display: false } }
+            }
+        }
+    });
+
+    /* ---------- Tabela de pedidos recentes ---------- */
+    const profileMap = {};
+    profiles.forEach(p => { profileMap[p.id] = p; });
+
+    const recent = orders.slice(0, 10);
+    const tbody = document.getElementById('recentOrdersBody');
+
+    if (!recent.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="admin-table-empty"><i class="ph ph-receipt"></i>Nenhum pedido ainda</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = recent.map(o => {
+        const profile  = profileMap[o._userId] || {};
+        const name     = profile.name || '—';
+        const itemsStr = (o.items || []).map(it => it.qty + '× ' + it.name).join(', ') || '—';
+        const short    = itemsStr.length > 40 ? itemsStr.slice(0, 38) + '…' : itemsStr;
+        return `<tr>
+            <td><strong style="color:var(--t-bright)">${esc(o.id || o._id)}</strong></td>
+            <td style="white-space:nowrap">${date(o.date || o._createdAt)}</td>
+            <td>${esc(name)}</td>
+            <td style="color:var(--t-muted);font-size:0.78rem">${esc(short)}</td>
+            <td style="color:var(--c-gold);font-weight:600">${brl(o.total)}</td>
+            <td>${statusBadge(o.status)}</td>
+        </tr>`;
+    }).join('');
+});
+</script>
+</body>
+</html>

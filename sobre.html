@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nossa História | Aroma & Grão</title>
+    <meta name="description" content="Conheça a história da Aroma & Grão: nascemos em 2016 com a missão de trazer cafés especiais com origem rastreável diretamente ao consumidor brasileiro.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header" id="header">
+        <div class="container header-container">
+            <a href="index.html" class="logo" aria-label="Aroma & Grão - Página inicial">
+                <span class="logo-mark">
+                    <svg class="logo-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <ellipse cx="12" cy="12" rx="7" ry="10.2" transform="rotate(33 12 12)" fill="currentColor"/>
+                        <path d="M9 4.4C12 8 12 16 15 19.6" stroke="#2E1C18" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <span class="logo-name">Aroma <span class="amp">&amp;</span> Grão</span>
+            </a>
+
+            <nav class="nav" id="nav">
+                <ul class="nav-list">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="cafes.html#catalogo">Nossos Cafés</a></li>
+                    <li><a href="index.html#assinaturas">Assinaturas</a></li>
+                    <li><a href="sobre.html">Nossa História</a></li>
+                </ul>
+            </nav>
+
+            <div class="header-actions">
+                <div class="account-area" id="accountArea"></div>
+                <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menu" aria-expanded="false">
+                    <i class="ph ph-list"></i>
+                </button>
+            </div>
+        </div>
+        <div class="scroll-progress" aria-hidden="true">
+            <span class="scroll-progress-bar" id="scrollProgress"></span>
+        </div>
+    </header>
+
+    <!-- Page Hero -->
+    <div class="page-hero">
+        <div class="container page-hero-content">
+            <span class="eyebrow">Desde 2016</span>
+            <h1>Nossa História</h1>
+            <p>De uma pequena torrefação em Belo Horizonte ao encontro dos melhores grãos do Brasil — conheça quem somos e o que nos move.</p>
+        </div>
+    </div>
+
+    <!-- Brand Story -->
+    <section class="brand-story">
+        <div class="container story-container">
+            <div class="story-text" data-reveal>
+                <span class="eyebrow">A Origem</span>
+                <h2>Uma xícara mudou tudo.</h2>
+                <p>Em 2016, nosso fundador Rafael Mendes voltava de uma viagem ao Japão carregando uma revelação: o mesmo café brasileiro que consumimos sem pensar pode ser uma experiência sensorial extraordinária quando cultivado, processado e torrado com intenção.</p>
+                <p>De volta a Belo Horizonte, Rafael visitou fazendas do Sul de Minas, conversou com produtores, aprendeu sobre altitude, processo e variedade. O que começou como um projeto de garagem tornou-se a <em>Aroma & Grão</em> — uma empresa fundada na crença de que todo brasileiro merece acesso a um café verdadeiramente especial.</p>
+                <p>Hoje, trabalhamos diretamente com produtores em 7 regiões do Brasil, garantindo rastreabilidade total e pagamento justo ao campo. Cada pacote que chega à sua porta é o resultado de uma cadeia de cuidado que começa na semente e termina na sua xícara.</p>
+                <a href="cafes.html" class="btn btn-primary">Conhecer os Cafés <i class="ph ph-arrow-right"></i></a>
+            </div>
+
+            <div class="story-visual" data-reveal data-reveal-delay="1">
+                <div class="story-img-stack">
+                    <img src="assets/product_1.png" alt="Café Origens - nossa primeira torra" class="story-img-main">
+                    <img src="assets/product_3.png" alt="Café Brisa - Mantiqueira" class="story-img-accent">
+                    <span class="story-year">Fundada em 2016</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Values -->
+    <section class="values-section">
+        <div class="container">
+            <div class="section-title" data-reveal>
+                <span class="eyebrow">O que nos guia</span>
+                <h2>Nossos Valores</h2>
+                <p>Quatro princípios que orientam cada decisão que tomamos, do campo à xícara.</p>
+            </div>
+
+            <div class="values-grid">
+                <div class="value-card" data-reveal>
+                    <div class="step-icon"><i class="ph ph-magnifying-glass"></i></div>
+                    <h3>Transparência Total</h3>
+                    <p>Você tem direito a saber de onde vem seu café. Por isso divulgamos o nome da fazenda, o produtor, a altitude, o processo e o score SCA de cada lote. Sem mistérios, sem blends anônimos.</p>
+                </div>
+                <div class="value-card" data-reveal data-reveal-delay="1">
+                    <div class="step-icon"><i class="ph ph-hand-heart"></i></div>
+                    <h3>Impacto Positivo</h3>
+                    <p>Pagamos acima do mercado por grãos que chegam a 80+ pontos SCA. Parte da nossa receita vai direto para projetos de capacitação de pequenos produtores em parceria com o Instituto Coffea.</p>
+                </div>
+                <div class="value-card" data-reveal data-reveal-delay="2">
+                    <div class="step-icon"><i class="ph ph-leaf"></i></div>
+                    <h3>Sustentabilidade Real</h3>
+                    <p>Nossas embalagens são 100% biodegradáveis. Trabalhamos apenas com fazendas que adotam práticas agrícolas responsáveis: compostagem, manejo hídrico consciente e preservação de mata nativa.</p>
+                </div>
+                <div class="value-card" data-reveal data-reveal-delay="3">
+                    <div class="step-icon"><i class="ph ph-star"></i></div>
+                    <h3>Excelência Obsessiva</h3>
+                    <p>Nada abaixo de 80 pontos SCA entra em produção. Nossa Q-Grader faz avaliações semanais de todos os lotes ativos. Se um café não estiver no pico, ele não vai para o cliente — simples assim.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Process Timeline -->
+    <section class="process-section">
+        <div class="container">
+            <div class="section-title" data-reveal>
+                <span class="eyebrow">Nossa Cadeia</span>
+                <h2>Do Campo à Xícara</h2>
+                <p>Cada etapa do processo é cuidadosamente controlada para garantir que você receba o melhor.</p>
+            </div>
+
+            <div class="process-steps">
+                <div class="process-step" data-reveal>
+                    <div class="process-step-icon"><i class="ph ph-plant"></i></div>
+                    <h4>Seleção</h4>
+                    <p>Nossa Q-Grader visita fazendas parceiras anualmente para selecionar os melhores lotes de cada safra.</p>
+                </div>
+                <div class="process-step" data-reveal data-reveal-delay="1">
+                    <div class="process-step-icon"><i class="ph ph-sun"></i></div>
+                    <h4>Secagem</h4>
+                    <p>Os grãos passam pelo processo ideal — natural, lavado ou honey — para maximizar seu perfil sensorial.</p>
+                </div>
+                <div class="process-step" data-reveal data-reveal-delay="2">
+                    <div class="process-step-icon"><i class="ph ph-fire"></i></div>
+                    <h4>Torra</h4>
+                    <p>Torrado sob encomenda em pequenos lotes, calibrado em nosso Probat para o ponto ideal de cada grão.</p>
+                </div>
+                <div class="process-step" data-reveal data-reveal-delay="3">
+                    <div class="process-step-icon"><i class="ph ph-package"></i></div>
+                    <h4>Envio</h4>
+                    <p>Embalado a vácuo com válvula de desgaseificação e despachado em até 48 horas após a torra.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Certifications -->
+    <section class="certs-section">
+        <div class="container">
+            <div class="section-title" data-reveal style="margin-bottom:2.5rem">
+                <span class="eyebrow">Certificações</span>
+                <h2>Reconhecimentos</h2>
+            </div>
+            <div class="certs-grid" data-reveal>
+                <div class="cert-item">
+                    <i class="ph ph-seal-check"></i>
+                    <span>SCA Certified Q-Grader</span>
+                </div>
+                <div class="cert-item">
+                    <i class="ph ph-leaf"></i>
+                    <span>Café Orgânico IBD</span>
+                </div>
+                <div class="cert-item">
+                    <i class="ph ph-recycle"></i>
+                    <span>Embalagem Sustentável ABEPRO</span>
+                </div>
+                <div class="cert-item">
+                    <i class="ph ph-trophy"></i>
+                    <span>Top 10 Torrefações Brasil 2024</span>
+                </div>
+                <div class="cert-item">
+                    <i class="ph ph-hand-heart"></i>
+                    <span>Comércio Justo FLO</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team -->
+    <section class="team-section">
+        <div class="container">
+            <div class="section-title" data-reveal>
+                <span class="eyebrow">As Pessoas por Trás</span>
+                <h2>Nosso Time</h2>
+                <p>Uma equipe pequena, apaixonada e obcecada com qualidade.</p>
+            </div>
+
+            <div class="team-grid">
+                <div class="team-card" data-reveal>
+                    <div class="team-avatar">RM</div>
+                    <h4>Rafael Mendes</h4>
+                    <span class="team-role">Fundador &amp; Head Torra</span>
+                    <p>Q-Grader certificado pela SCA. Visitou mais de 40 fazendas em 6 países em busca dos melhores grãos. Acredita que um bom café é sempre uma história de pessoas.</p>
+                </div>
+                <div class="team-card" data-reveal data-reveal-delay="1">
+                    <div class="team-avatar">CS</div>
+                    <h4>Camila Souza</h4>
+                    <span class="team-role">Barista Chefe &amp; Educação</span>
+                    <p>Campeã do Campeonato Mineiro de Baristas 2022. Responsável pela elaboração dos guias de preparo e pelo treinamento dos clientes do plano Mestre.</p>
+                </div>
+                <div class="team-card" data-reveal data-reveal-delay="2">
+                    <div class="team-avatar">LO</div>
+                    <h4>Lucas Oliveira</h4>
+                    <span class="team-role">Relações com Produtores</span>
+                    <p>Filho de cafeicultor do Sul de Minas, Lucas é o elo entre nossas fazendas parceiras e a empresa. Garante que cada produtor receba suporte técnico e pagamento justo.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About CTA -->
+    <section class="about-cta">
+        <div class="about-cta-content container">
+            <span class="eyebrow">Pronto para começar?</span>
+            <h2>Experimente a diferença do café fresco.</h2>
+            <p>Da fazenda à sua xícara em 48 horas. Specialty grade, origem rastreável, torra sob encomenda.</p>
+            <div class="btn-row">
+                <a href="cafes.html" class="btn btn-primary">Ver Catálogo Completo</a>
+                <a href="index.html#assinaturas" class="btn btn-ghost-white">Conhecer Assinaturas</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <div class="footer-strip">
+        <div class="container footer-strip-inner">
+            <span><i class="ph ph-truck"></i> Frete grátis acima de R$ 150</span>
+            <span><i class="ph ph-shield-check"></i> Compra 100% segura</span>
+            <span><i class="ph ph-coffee"></i> Torrado sob encomenda</span>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">
+                    <span class="logo-mark">
+                        <svg class="logo-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <ellipse cx="12" cy="12" rx="7" ry="10.2" transform="rotate(33 12 12)" fill="currentColor"/>
+                            <path d="M9 4.4C12 8 12 16 15 19.6" stroke="#2E1C18" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <span class="logo-name">Aroma <span class="amp">&amp;</span> Grão</span>
+                </a>
+                <p>Elevando a experiência do café artesanal na sua casa.</p>
+                <div class="social-links">
+                    <a href="#" aria-label="Instagram"><i class="ph ph-instagram-logo"></i></a>
+                    <a href="#" aria-label="Facebook"><i class="ph ph-facebook-logo"></i></a>
+                    <a href="#" aria-label="Twitter"><i class="ph ph-twitter-logo"></i></a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Navegação</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="cafes.html#catalogo">Nossos Cafés</a></li>
+                    <li><a href="index.html#assinaturas">Assinaturas</a></li>
+                    <li><a href="checkout.html">Finalizar Compra</a></li>
+                </ul>
+            </div>
+            <div class="footer-newsletter">
+                <h4>Fique por dentro</h4>
+                <p>Novos lotes e dicas de preparo toda semana.</p>
+                <form class="newsletter-form" id="newsletterForm">
+                    <input type="email" placeholder="Seu melhor e-mail" required aria-label="E-mail">
+                    <button type="submit" class="btn btn-primary">Assinar</button>
+                </form>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Aroma &amp; Grão. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="auth.js"></script>
+    <script src="cart.js"></script>
+    <script src="analytics.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>

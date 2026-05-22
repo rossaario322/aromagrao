@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedidos | Admin — Aroma & Grão</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../supabase-client.js"></script>
+    <script src="../auth.js"></script>
+    <script src="admin.js"></script>
+</head>
+<body>
+
+<div class="admin-layout">
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="admin-sidebar-head">
+            <div class="admin-sidebar-logo">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <ellipse cx="12" cy="12" rx="7" ry="10.2" transform="rotate(33 12 12)"/>
+                    <path d="M9 4.4C12 8 12 16 15 19.6" stroke="#141010" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+                </svg>
+                <span class="admin-sidebar-logo-name">Aroma &amp; Grão</span>
+            </div>
+            <span class="admin-sidebar-badge">Admin</span>
+        </div>
+        <nav class="admin-nav">
+            <span class="admin-nav-section">Painel</span>
+            <a href="index.html" class="admin-nav-link"><i class="ph ph-squares-four"></i> Visão Geral</a>
+            <a href="pedidos.html" class="admin-nav-link"><i class="ph ph-receipt"></i> Pedidos</a>
+            <a href="clientes.html" class="admin-nav-link"><i class="ph ph-users"></i> Clientes</a>
+            <a href="analytics.html" class="admin-nav-link"><i class="ph ph-chart-line-up"></i> Analytics</a>
+            <a href="financeiro.html" class="admin-nav-link"><i class="ph ph-currency-circle-dollar"></i> Financeiro</a>
+        </nav>
+        <div class="admin-sidebar-foot">
+            <a href="../index.html"><i class="ph ph-arrow-left"></i> Ver site</a>
+            <button data-admin-logout><i class="ph ph-sign-out"></i> Sair</button>
+        </div>
+    </aside>
+
+    <div class="admin-overlay" id="adminOverlay"></div>
+
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <button class="admin-menu-btn" id="adminMenuBtn" aria-label="Menu"><i class="ph ph-list"></i></button>
+            <div class="admin-topbar-title">
+                Pedidos
+                <div class="admin-topbar-sub" id="orderCount">Carregando...</div>
+            </div>
+            <div class="admin-topbar-user">
+                <span id="adminTopbarName"></span>
+                <div class="admin-avatar" id="adminTopbarAvatar">--</div>
+            </div>
+        </header>
+
+        <main class="admin-content">
+
+            <div class="admin-table-card">
+                <div class="admin-table-head">
+                    <span class="admin-table-head-title">Todos os pedidos</span>
+                    <div class="table-controls">
+                        <div class="admin-search">
+                            <i class="ph ph-magnifying-glass"></i>
+                            <input type="text" id="searchInput" placeholder="Buscar por ID ou cliente…">
+                        </div>
+                        <select class="admin-select" id="statusFilter">
+                            <option value="">Todos os status</option>
+                            <option>Confirmado</option>
+                            <option>Em preparo</option>
+                            <option>Enviado</option>
+                            <option>Entregue</option>
+                            <option>Cancelado</option>
+                        </select>
+                        <select class="admin-select" id="typeFilter">
+                            <option value="">Todos os tipos</option>
+                            <option>Compra</option>
+                            <option>Assinatura</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Pedido</th>
+                                <th>Data</th>
+                                <th>Cliente</th>
+                                <th>Tipo</th>
+                                <th>Itens</th>
+                                <th>Desconto</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersBody">
+                            <tr><td colspan="9" class="admin-table-empty">
+                                <div class="admin-loading"><span class="spinner"></span> Carregando pedidos...</div>
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="admin-pagination" id="pagination" style="display:none">
+                    <span id="paginationInfo"></span>
+                    <div class="admin-pagination-btns" id="paginationBtns"></div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- Modal de detalhes do pedido -->
+<div class="admin-modal-overlay" id="orderModal">
+    <div class="admin-modal">
+        <div class="admin-modal-head">
+            <h3 id="modalOrderId">Detalhes do Pedido</h3>
+            <button class="admin-modal-close" id="modalClose"><i class="ph ph-x"></i></button>
+        </div>
+        <div class="admin-modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('admin:ready', async () => {
+    const { brl, date } = adminFmt;
+    const { esc, statusBadge, STATUS_BADGE } = adminUtil;
+
+    const [orders, profiles] = await Promise.all([
+        AdminData.fetchAllOrders(),
+        AdminData.fetchAllProfiles()
+    ]);
+
+    const profileMap = {};
+    profiles.forEach(p => { profileMap[p.id] = p; });
+
+    document.getElementById('orderCount').textContent =
+        orders.length + ' pedido' + (orders.length !== 1 ? 's' : '') + ' no total';
+
+    /* ---------- Estado ---------- */
+    let filtered  = [...orders];
+    let page      = 1;
+    const perPage = 20;
+
+    /* ---------- Filtros ---------- */
+    const searchInput  = document.getElementById('searchInput');
+    const statusFilter = document.getElementById('statusFilter');
+    const typeFilter   = document.getElementById('typeFilter');
+
+    function applyFilters() {
+        const q      = (searchInput.value || '').toLowerCase().trim();
+        const status = statusFilter.value;
+        const type   = typeFilter.value;
+
+        filtered = orders.filter(o => {
+            const profile = profileMap[o._userId] || {};
+            const name    = (profile.name || '').toLowerCase();
+            const id      = (o.id || '').toLowerCase();
+            if (q && !id.includes(q) && !name.includes(q)) return false;
+            if (status && o.status !== status) return false;
+            if (type && o.type !== type) return false;
+            return true;
+        });
+        page = 1;
+        render();
+    }
+
+    searchInput.addEventListener('input', applyFilters);
+    statusFilter.addEventListener('change', applyFilters);
+    typeFilter.addEventListener('change', applyFilters);
+
+    /* ---------- Render ---------- */
+    function render() {
+        const start = (page - 1) * perPage;
+        const slice = filtered.slice(start, start + perPage);
+        const tbody = document.getElementById('ordersBody');
+
+        if (!slice.length) {
+            tbody.innerHTML = '<tr><td colspan="9" class="admin-table-empty"><i class="ph ph-receipt"></i>Nenhum pedido encontrado</td></tr>';
+            document.getElementById('pagination').style.display = 'none';
+            return;
+        }
+
+        tbody.innerHTML = slice.map(o => {
+            const profile  = profileMap[o._userId] || {};
+            const name     = profile.name || '—';
+            const itemsStr = (o.items || []).map(it => it.qty + '× ' + it.name).join(', ') || '—';
+            const short    = itemsStr.length > 32 ? itemsStr.slice(0, 30) + '…' : itemsStr;
+            const typeIcon = o.type === 'Assinatura' ? 'ph-crown-simple' : 'ph-shopping-bag';
+            const discount = Number(o.discount || 0);
+            return `<tr>
+                <td><strong style="color:var(--t-bright);font-size:0.8rem">${esc(o.id || o._id)}</strong></td>
+                <td style="white-space:nowrap;color:var(--t-muted)">${date(o.date || o._createdAt)}</td>
+                <td>${esc(name)}</td>
+                <td><span style="display:flex;align-items:center;gap:5px;white-space:nowrap"><i class="ph ${typeIcon}" style="color:var(--c-gold)"></i>${esc(o.type || 'Compra')}</span></td>
+                <td style="color:var(--t-muted);font-size:0.78rem" title="${esc(itemsStr)}">${esc(short)}</td>
+                <td style="color:${discount > 0 ? '#4ade80' : 'var(--t-faint)'}">${discount > 0 ? '−' + brl(discount) : '—'}</td>
+                <td style="color:var(--c-gold);font-weight:600">${brl(o.total)}</td>
+                <td>${statusBadge(o.status)}</td>
+                <td>
+                    <div style="display:flex;gap:6px;align-items:center">
+                        <button class="btn-admin btn-admin-ghost btn-admin-sm" data-action="view" data-idx="${orders.indexOf(o)}">
+                            <i class="ph ph-eye"></i>
+                        </button>
+                        <select class="admin-select" style="padding:4px 8px;font-size:0.75rem" data-action="status" data-idx="${orders.indexOf(o)}">
+                            ${Object.keys(STATUS_BADGE).map(s =>
+                                `<option value="${esc(s)}"${o.status === s ? ' selected' : ''}>${esc(s)}</option>`
+                            ).join('')}
+                        </select>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+
+        /* Paginação */
+        const total   = filtered.length;
+        const pages   = Math.ceil(total / perPage);
+        const pag     = document.getElementById('pagination');
+        const info    = document.getElementById('paginationInfo');
+        const btns    = document.getElementById('paginationBtns');
+        pag.style.display = pages > 1 || total > 0 ? 'flex' : 'none';
+        info.textContent  = `${start + 1}–${Math.min(start + perPage, total)} de ${total}`;
+
+        const maxBtns = 7;
+        let btnHtml = `<button ${page === 1 ? 'disabled' : ''} data-page="${page - 1}">‹</button>`;
+        for (let p = 1; p <= pages && p <= maxBtns; p++) {
+            btnHtml += `<button class="${p === page ? 'active' : ''}" data-page="${p}">${p}</button>`;
+        }
+        if (pages > maxBtns) btnHtml += `<button disabled>…</button><button data-page="${pages}">${pages}</button>`;
+        btnHtml += `<button ${page === pages ? 'disabled' : ''} data-page="${page + 1}">›</button>`;
+        btns.innerHTML = btnHtml;
+    }
+
+    /* ---------- Cliques na tabela (delegação) ---------- */
+    const ordersBody = document.getElementById('ordersBody');
+
+    ordersBody.addEventListener('click', e => {
+        const btn = e.target.closest('[data-action="view"]');
+        if (!btn) return;
+        openModal(orders[Number(btn.dataset.idx)]);
+    });
+
+    ordersBody.addEventListener('change', async e => {
+        const sel = e.target.closest('[data-action="status"]');
+        if (!sel) return;
+        const o        = orders[Number(sel.dataset.idx)];
+        const newStatus = sel.value;
+        sel.disabled = true;
+        const ok = await AdminData.updateOrderStatus(o._id, o._raw, newStatus);
+        if (ok) {
+            o.status = newStatus;
+            o._raw.order_data = { ...o._raw.order_data, status: newStatus };
+            render();
+        } else {
+            sel.value    = o.status || 'Confirmado';
+            sel.disabled = false;
+        }
+    });
+
+    /* ---------- Paginação ---------- */
+    document.getElementById('paginationBtns').addEventListener('click', e => {
+        const btn = e.target.closest('[data-page]');
+        if (!btn || btn.disabled) return;
+        page = Number(btn.dataset.page);
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    /* ---------- Modal ---------- */
+    const modal      = document.getElementById('orderModal');
+    const modalBody  = document.getElementById('modalBody');
+    const modalTitle = document.getElementById('modalOrderId');
+    const modalClose = document.getElementById('modalClose');
+
+    function openModal(o) {
+        const profile = profileMap[o._userId] || {};
+        modalTitle.textContent = 'Pedido ' + (o.id || o._id);
+        const itemsHtml = (o.items || []).map(it => `
+            <div class="admin-modal-item">
+                <span>${esc(it.qty)}× ${esc(it.name)}</span>
+                <span style="color:var(--c-gold)">${brl(it.price * it.qty)}</span>
+            </div>
+        `).join('') || '<div style="color:var(--t-faint);font-size:0.82rem">Sem itens detalhados</div>';
+
+        modalBody.innerHTML = `
+            <div class="admin-modal-row"><span>Cliente</span><span>${esc(profile.name || '—')}</span></div>
+            <div class="admin-modal-row"><span>E-mail</span><span>${esc(profile.id ? '—' : '—')}</span></div>
+            <div class="admin-modal-row"><span>Data</span><span>${date(o.date || o._createdAt)}</span></div>
+            <div class="admin-modal-row"><span>Tipo</span><span>${esc(o.type || 'Compra')}</span></div>
+            <div class="admin-modal-row"><span>Status</span><span>${statusBadge(o.status)}</span></div>
+            ${o.coupon ? `<div class="admin-modal-row"><span>Cupom</span><span style="color:#4ade80">${esc(o.coupon)}</span></div>` : ''}
+            ${Number(o.discount) > 0 ? `<div class="admin-modal-row"><span>Desconto</span><span style="color:#4ade80">−${brl(o.discount)}</span></div>` : ''}
+            <div class="admin-modal-row"><span>Total</span><span style="color:var(--c-gold);font-weight:700">${brl(o.total)}</span></div>
+            <div class="admin-modal-items">
+                <div class="admin-modal-items-title">Itens do pedido</div>
+                ${itemsHtml}
+            </div>
+        `;
+        modal.classList.add('open');
+    }
+
+    modalClose.addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+
+    render();
+});
+</script>
+</body>
+</html>
