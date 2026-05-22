@@ -14,7 +14,7 @@
     /* ---------- Configuração do projeto Supabase ----------
        Pegue estes valores em: Supabase → Project Settings → API */
     const SUPABASE_URL = 'https://opzgkygcpdcnsajkunal.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_7vcR6AtyPEITFu-WTz9mtQ_r_ZgAFI0';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9wemdreWdjcGRjbnNhamt1bmFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0MjQ5OTAsImV4cCI6MjA5NTAwMDk5MH0.7WyGmoSxfRTi-g2GgtzE_487yjMvFzuDqZ7qIc5JVr4';
 
     /* ---------- Verificações de sanidade (erros claros no console) ---------- */
     if (!window.supabase || typeof window.supabase.createClient !== 'function') {

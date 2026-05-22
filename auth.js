@@ -152,6 +152,8 @@
     /* Traduz os erros do Supabase para mensagens claras em PT-BR */
     function friendlyError(error) {
         if (!error) return 'Ocorreu um erro inesperado. Tente novamente.';
+        /* Mostra o erro bruto do Supabase no console para diagnóstico. */
+        console.error('[auth] erro bruto do Supabase:', error.status || error.code || '', '-', error.message || error);
         const msg = (error.message || '').toLowerCase();
         const status = error.status || error.code;
 
