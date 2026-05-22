@@ -40,6 +40,30 @@
         _resolveReady(_user);
     }
 
+    /* ---------- Sincronização entre abas (BroadcastChannel) ----------
+       Quando o usuário faz login ou logout em uma aba, todas as outras
+       abas do mesmo navegador recebem a mensagem e revalidam a sessão.   */
+    const _bc = typeof BroadcastChannel !== 'undefined'
+        ? new BroadcastChannel('ag_auth_sync') : null;
+
+    if (_bc) {
+        _bc.onmessage = (ev) => {
+            if (!supabase) return;
+            const { type } = ev.data || {};
+            if (type === 'SIGNED_OUT' || type === 'SIGNED_IN' || type === 'USER_CHANGED') {
+                /* Re-lê a sessão do Supabase para ter o estado real */
+                supabase.auth.getSession().then(({ data }) => {
+                    const newUser = data && data.session ? data.session.user : null;
+                    setUser(newUser);
+                    if (!newUser && _readyDone) {
+                        /* Dispara evento de deslogado para que as páginas reajam */
+                        document.dispatchEvent(new Event('auth:signout'));
+                    }
+                });
+            }
+        };
+    }
+
     /* ============================================================
        Validação de formulários
        ============================================================ */
@@ -107,8 +131,22 @@
     }
 
     function setUser(supabaseUser) {
+        const prev = _user;
         _user = mapUser(supabaseUser);
         document.dispatchEvent(new CustomEvent('auth:change', { detail: _user }));
+
+        /* Notifica outras abas após a inicialização estar completa */
+        if (_readyDone && _bc) {
+            const prevId = prev && prev.id;
+            const nextId = _user && _user.id;
+            if (!nextId && prevId) {
+                _bc.postMessage({ type: 'SIGNED_OUT' });
+            } else if (nextId && !prevId) {
+                _bc.postMessage({ type: 'SIGNED_IN', userId: nextId });
+            } else if (nextId && prevId && nextId !== prevId) {
+                _bc.postMessage({ type: 'USER_CHANGED', userId: nextId });
+            }
+        }
     }
 
     /* Traduz os erros do Supabase para mensagens claras em PT-BR */
@@ -220,15 +258,22 @@
         async getUser() { await ready; return _user; },
 
         /* Guarda de rota — protege páginas que exigem login.
-           Esconde a página até a verificação terminar (evita "piscar"). */
+           Esconde a página até a verificação terminar (evita "piscar").
+           Após exibir a página, continua vigiando: se a sessão expirar
+           ou o usuário deslogar em outra aba, redireciona imediatamente. */
         protectPage(returnTo) {
             try { document.documentElement.style.visibility = 'hidden'; } catch (e) {}
             ready.then(() => {
+                const page = returnTo || location.pathname.split('/').pop() || 'conta.html';
+                const goLogin = () => location.replace('login.html?redirect=' + encodeURIComponent(page));
+
                 if (_user) {
                     try { document.documentElement.style.visibility = ''; } catch (e) {}
+                    /* Vigilia contínua — reage a logout desta aba ou de outra aba */
+                    document.addEventListener('auth:change', (e) => { if (!e.detail) goLogin(); });
+                    document.addEventListener('auth:signout', goLogin);
                 } else {
-                    const page = returnTo || location.pathname.split('/').pop() || 'conta.html';
-                    location.replace('login.html?redirect=' + encodeURIComponent(page));
+                    goLogin();
                 }
             });
         },

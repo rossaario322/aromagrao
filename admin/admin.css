@@ -81,17 +81,34 @@ input, select, textarea { font-family: inherit; }
     align-items: center;
     gap: 10px;
     margin-bottom: 4px;
+    text-decoration: none;
+    border-radius: var(--r-in);
+    padding: 6px 8px;
+    margin: -6px -8px 4px;
+    transition: background 0.18s ease;
+    cursor: pointer;
+}
+.admin-sidebar-logo:hover {
+    background: var(--glass-strong);
+}
+.admin-sidebar-logo:hover .admin-sidebar-logo-name {
+    color: var(--c-gold);
 }
 .admin-sidebar-logo svg {
     width: 28px; height: 28px;
     color: var(--c-gold);
     flex-shrink: 0;
+    transition: transform 0.18s ease;
+}
+.admin-sidebar-logo:hover svg {
+    transform: scale(1.08);
 }
 .admin-sidebar-logo-name {
     font-size: 1rem;
     font-weight: 600;
     color: var(--t-bright);
     letter-spacing: -0.01em;
+    transition: color 0.18s ease;
 }
 .admin-sidebar-badge {
     display: inline-block;
@@ -168,6 +185,18 @@ input, select, textarea { font-family: inherit; }
     color: var(--t-body);
 }
 .admin-sidebar-foot button:hover { color: #f87171; }
+
+/* Botão "Voltar ao Site" — destaque dourado no rodapé da sidebar */
+.admin-back-site {
+    color: var(--c-gold) !important;
+    border: 1px solid rgba(217, 168, 108, 0.2);
+    margin-bottom: 2px;
+}
+.admin-back-site:hover {
+    background: rgba(217, 168, 108, 0.1) !important;
+    border-color: rgba(217, 168, 108, 0.4) !important;
+    color: var(--c-latte) !important;
+}
 
 /* ============================================================
    ÁREA PRINCIPAL

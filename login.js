@@ -226,16 +226,26 @@ document.addEventListener('DOMContentLoaded', () => {
             const { needsConfirmation } = await Auth.register({ name, email, password });
             if (needsConfirmation) {
                 /* O Supabase exige confirmação de e-mail: a conta foi criada,
-                   mas o usuário só consegue entrar após clicar no link. */
+                   mas o usuário só consegue entrar após clicar no link.
+                   Permanece na aba "Criar Conta" — não redireciona. */
                 setLoading(btn, false);
-                showSuccess('registerSuccess',
-                    'Conta criada! Enviamos um e-mail de confirmação para ' + email +
-                    '. Confirme o seu e-mail e depois faça login.');
-                setTimeout(() => {
-                    showPanel('login');
-                    const le = document.getElementById('loginEmail');
-                    if (le) le.value = email;
-                }, 4500);
+                const el = document.getElementById('registerSuccess');
+                if (el) {
+                    el.innerHTML =
+                        '<i class="ph ph-envelope"></i>' +
+                        '<strong>Conta criada com sucesso!</strong>' +
+                        '<p>Enviamos um e-mail de confirmação para <strong>' + esc(email) + '</strong>.<br>' +
+                        'Clique no link do e-mail e depois volte aqui para entrar.</p>' +
+                        '<button type="button" class="auth-link" data-goto="login" ' +
+                        'style="margin-top:.5rem">Ir para o Login &rarr;</button>';
+                    el.hidden = false;
+                    const goLogin = el.querySelector('[data-goto="login"]');
+                    if (goLogin) goLogin.addEventListener('click', () => {
+                        showPanel('login');
+                        const le = document.getElementById('loginEmail');
+                        if (le) le.value = email;
+                    });
+                }
             } else {
                 btn.innerHTML = '<i class="ph ph-check"></i> Conta criada!';
                 location.replace(redirectTarget);

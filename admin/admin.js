@@ -47,6 +47,29 @@
         window._adminUser = { ...user, role: data.role, name: data.name || user.email };
         document.documentElement.style.visibility = '';
         document.dispatchEvent(new CustomEvent('admin:ready', { detail: window._adminUser }));
+
+        /* Vigilia contínua — se a sessão mudar (logout ou troca de conta),
+           revalida o role imediatamente sem esperar o usuário atualizar a página. */
+        document.addEventListener('auth:change', async (e) => {
+            const changedUser = e.detail;
+            if (!changedUser) {
+                location.replace('../login.html?redirect=' +
+                    encodeURIComponent('admin/index.html'));
+                return;
+            }
+            /* Conta diferente da que abriu o painel → revalida o role */
+            if (changedUser.id !== window._adminUser.id) {
+                const { data: d } = await supabase
+                    .from('profiles').select('role').eq('id', changedUser.id).single();
+                if (!d || d.role !== 'admin') location.replace('../index.html');
+                else window._adminUser = { ...changedUser, role: d.role };
+            }
+        });
+
+        document.addEventListener('auth:signout', () => {
+            location.replace('../login.html?redirect=' +
+                encodeURIComponent('admin/index.html'));
+        });
     }
 
     /* ============================================================
