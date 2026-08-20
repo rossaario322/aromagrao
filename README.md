@@ -1,6 +1,6 @@
 # Site com Sistema de Login e Painel Administrativo
 
-Site institucional desenvolvido com apoio de ferramentas de IA (**Claude**, **Gemini** e **Annikrabbit**), combinando geração de código assistida por IA com decisões de produto, escopo e funcionalidades definidas por mim.
+Site institucional desenvolvido com apoio de ferramentas de IA (**Claude**, **Gemini** e **Antigravity**), combinando geração de código assistida por IA com decisões de produto, escopo e funcionalidades definidas por mim.
 
 ## Funcionalidades
 
